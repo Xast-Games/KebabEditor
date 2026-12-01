@@ -2,15 +2,18 @@ package org.xast.kebab.embed;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.KeyboardFocusManager;
 import java.io.IOException;
 import java.nio.file.Path;
 
 import javax.swing.JComponent;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
+import javax.swing.text.JTextComponent;
 
 import org.xast.kebab.editor.Editor;
 import org.xast.kebab.logging.LogService;
@@ -19,6 +22,7 @@ import org.xast.kebab.project.EditorSessions;
 import org.xast.kebab.project.ProjectConfigStore;
 import org.xast.kebab.scene.error.SceneException;
 import org.xast.kebab.scene.error.SceneFormatException;
+import org.xast.kebab.scene.model.SceneNode;
 import org.xast.kebab.ui.DeleteSelected;
 import org.xast.kebab.ui.EditorView;
 import org.xast.kebab.ui.SceneNavigator;
@@ -56,6 +60,7 @@ public final class KebabSession implements AutoCloseable {
     private final Maybe<EditorView> view;
     private final InspectorPane inspector;
     private final OutlinerPane outliner;
+    private final SceneNavigator navigator;
     private final JComponent component;
     private final Timer dirtyCheck = new Timer(DIRTY_CHECK_MILLIS, e -> updateDirty());
     private final Runnable changed = dirtyCheck::restart;
@@ -70,16 +75,11 @@ public final class KebabSession implements AutoCloseable {
         inspector.setMinimumSize(new Dimension(INSPECTOR_MIN_WIDTH, 0));
         component = viewport();
 
-        outliner = new OutlinerPane(
-            editor,
-            nodes -> view.ifSome(viewport -> viewport.frame(nodes)),
-            new SceneNavigator(component, editor, host::openScene)
-        );
+        navigator = new SceneNavigator(component, editor, host::openScene);
+        outliner = new OutlinerPane(editor, nodes -> view.ifSome(viewport -> viewport.frame(nodes)), navigator);
         outliner.showSceneRoot();
 
-        view.ifSome(viewport -> viewport.addNodeActivatedListener(node ->
-            new ObjectDialog(SwingUtilities.getWindowAncestor(component), editor, node).setVisible(true)
-        ));
+        view.ifSome(viewport -> viewport.addNodeActivatedListener(this::editObject));
 
         dirtyCheck.setRepeats(false);
         editor.addSceneListener(changed);
@@ -173,6 +173,32 @@ public final class KebabSession implements AutoCloseable {
         editor.selection().set(editor.sceneNodes());
     }
 
+    /** Like Kebab's Ctrl+D, it leaves a focused text field alone. */
+    public void duplicate() {
+        if (!(KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner() instanceof JTextComponent)) {
+            editor.duplicateSelection();
+        }
+    }
+
+    public void editSelected() {
+        editor.selection().primary().ifSomeOrElse(this::editObject, () -> tell("Edit object", "Select an object first."));
+    }
+
+    public void openPrefab() {
+        editor.selection().primary().ifSomeOrElse(
+            navigator::openPrefab,
+            () -> tell("Open prefab", "Select an object with a Prefab Reference first.")
+        );
+    }
+
+    public void toggleSnapping() {
+        editor.setSnapping(!editor.isSnapping());
+    }
+
+    public void togglePlacementRay() {
+        view.ifSome(viewport -> viewport.getPlacement().setActive(!viewport.getPlacement().isActive()));
+    }
+
     @Override
     public void close() {
         dirtyCheck.stop();
@@ -181,6 +207,14 @@ public final class KebabSession implements AutoCloseable {
         inspector.close();
         outliner.close();
         view.ifSome(EditorView::close);
+    }
+
+    private void editObject(SceneNode node) {
+        new ObjectDialog(SwingUtilities.getWindowAncestor(component), editor, node).setVisible(true);
+    }
+
+    private void tell(String title, String message) {
+        JOptionPane.showMessageDialog(component, message, title, JOptionPane.INFORMATION_MESSAGE);
     }
 
     private Maybe<EditorView> createView() {
