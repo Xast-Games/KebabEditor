@@ -15,6 +15,7 @@ import org.xast.kebab.scene.resolve.CachingPrefabResolver;
 import org.xast.kebab.scene.resolve.ModelExtractor;
 import org.xast.kebab.scene.resolve.ModelResolver;
 import org.xast.kebab.scene.resolve.PrefabResolver;
+import org.xast.kebab.surface.SurfaceLibrary;
 import org.xast.kebab.utils.Maybe;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -52,7 +53,9 @@ public class FileProjectLoader implements ProjectLoader {
 
         PrefabResolver prefabResolver = new CachingPrefabResolver(sceneReader, catalog, projectRoot);
 
-        return new ProjectRepository(scene, catalog, modelResolver, prefabResolver, assets, scope.projectFile());
+        SurfaceLibrary surfaces = SurfaceLibrary.load(SurfaceLibrary.fileFor(scope.projectFile()), projectRoot, mapper);
+
+        return new ProjectRepository(scene, catalog, modelResolver, prefabResolver, assets, scope.projectFile(), surfaces);
     }
 
     // Projects made before archetypes moved to the project folder kept them next to the scene.

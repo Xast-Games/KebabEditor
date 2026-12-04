@@ -26,6 +26,7 @@ public final class BuiltinArchetypes {
     public static final String SPOT_LIGHT = "spot_light";
     public static final String SNAP_DISTANCE = "snap_distance";
     public static final String PLAYER_START = "player_start";
+    public static final String ROOM = "room";
 
     /** Snap step used when a scene has no snap_distance object. */
     public static final float DEFAULT_SNAP_DISTANCE = 0.5f;
@@ -61,6 +62,13 @@ public final class BuiltinArchetypes {
         new ArchetypeDefinition(NO_VOLUME)
             .withDisplayName("No Volume")
             .withSingle(),
+
+        new ArchetypeDefinition(ROOM)
+            .withDisplayName("Room")
+            .withSingle()
+            .withParam("walls",   ParamType.STRING, "")
+            .withParam("floor",   ParamType.STRING, "")
+            .withParam("ceiling", ParamType.STRING, ""),
 
         new ArchetypeDefinition(POINT_LIGHT)
             .withDisplayName("Point Light")

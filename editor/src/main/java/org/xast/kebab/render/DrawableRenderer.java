@@ -121,6 +121,7 @@ public final class DrawableRenderer {
             ? textures.get(gl, material.baseTexture())
             : Maybe.none();
         shader.setBool(gl, "uTextured", texture.isSome());
+        shader.setVec2(gl, "uTile", material.tileWidth(), material.tileHeight());
         texture.ifSome(id -> gl.glBindTexture(GL3.GL_TEXTURE_2D, id));
 
         if (material.doubleSided()) {

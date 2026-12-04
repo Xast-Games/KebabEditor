@@ -18,6 +18,7 @@ import org.xast.kebab.scene.error.SceneFormatException;
 import org.xast.kebab.scene.model.Scene;
 import org.xast.kebab.scene.resolve.ModelResolver;
 import org.xast.kebab.scene.resolve.PrefabResolver;
+import org.xast.kebab.surface.SurfaceLibrary;
 import org.xast.kebab.utils.Maybe;
 
 import lombok.RequiredArgsConstructor;
@@ -134,6 +135,10 @@ public class ProjectManager {
 
     public Maybe<PrefabResolver> prefabResolver() {
         return repository.map(ProjectRepository::prefabResolver);
+    }
+
+    public SurfaceLibrary surfaces() {
+        return repository.mapOr(SurfaceLibrary.EMPTY, ProjectRepository::surfaces);
     }
 
     public boolean isBuiltin(String archetypeId) {

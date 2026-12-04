@@ -10,6 +10,7 @@ uniform bool uLit;
 uniform bool uWorldGrid;
 uniform bool uTextured;
 uniform sampler2D uTexture;
+uniform vec2 uTile;
 uniform vec3 uLightDir;
 
 out vec4 fragColor;
@@ -43,7 +44,7 @@ vec2 worldUv() {
 void main() {
     vec4 base = uColor;
     if (uTextured) {
-        base *= texture(uTexture, uWorldGrid ? worldUv() : vUv);
+        base *= texture(uTexture, uWorldGrid ? worldUv() / uTile : vUv);
     }
 
     if (!uLit) {

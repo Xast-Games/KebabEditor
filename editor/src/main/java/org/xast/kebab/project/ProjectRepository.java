@@ -6,6 +6,7 @@ import org.xast.kebab.archetype.ArchetypeCatalog;
 import org.xast.kebab.scene.model.Scene;
 import org.xast.kebab.scene.resolve.ModelResolver;
 import org.xast.kebab.scene.resolve.PrefabResolver;
+import org.xast.kebab.surface.SurfaceLibrary;
 import org.xast.kebab.utils.Maybe;
 
 /**
@@ -19,7 +20,8 @@ public record ProjectRepository(
     ModelResolver modelResolver,
     PrefabResolver prefabResolver,
     ProjectAssets assets,
-    Path projectFile
+    Path projectFile,
+    SurfaceLibrary surfaces
 ) {
 
     /** A scene file and what was read from it. */
@@ -35,7 +37,7 @@ public record ProjectRepository(
 
     public ProjectRepository withAssets(ProjectAssets newAssets, Path newProjectFile) {
         return new ProjectRepository(
-            scene, archetypeCatalog, modelResolver, prefabResolver, newAssets, newProjectFile
+            scene, archetypeCatalog, modelResolver, prefabResolver, newAssets, newProjectFile, surfaces
         );
     }
 }

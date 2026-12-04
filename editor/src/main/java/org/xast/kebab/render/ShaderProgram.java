@@ -64,6 +64,10 @@ public final class ShaderProgram {
         gl.glUniform4f(location(gl, uniform), x, y, z, w);
     }
 
+    public void setVec2(GL3 gl, String uniform, float x, float y) {
+        gl.glUniform2f(location(gl, uniform), x, y);
+    }
+
     public void setVec3(GL3 gl, String uniform, float x, float y, float z) {
         gl.glUniform3f(location(gl, uniform), x, y, z);
     }

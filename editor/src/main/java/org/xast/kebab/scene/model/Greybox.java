@@ -1,5 +1,8 @@
 package org.xast.kebab.scene.model;
 
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Objects;
 
 import org.xast.kebab.math.Vec3;
@@ -19,7 +22,14 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
  *
  * @param pattern 1 to {@link #PATTERNS}; pattern 1 is the "1x1 meter" wall
  */
-public record Greybox(GreyboxShape shape, Vec3 size, GreyboxColor color, int pattern) {
+public record Greybox(
+    GreyboxShape shape,
+    Vec3 size,
+    GreyboxColor color,
+    int pattern,
+    Maybe<String> surface,
+    Map<GreyboxFace, String> faces
+) {
 
     public static final int PATTERNS = 13;
     public static final GreyboxColor DEFAULT_COLOR = GreyboxColor.ORANGE;
@@ -30,15 +40,31 @@ public record Greybox(GreyboxShape shape, Vec3 size, GreyboxColor color, int pat
     private static final String SIZE = "size";
     private static final String COLOR = "color";
     private static final String PATTERN = "pattern";
+    private static final String SURFACE = "surface";
+    private static final String FACES = "faces";
 
     public Greybox {
         Objects.requireNonNull(shape, "shape");
         Objects.requireNonNull(size, "size");
         Objects.requireNonNull(color, "color");
+        Objects.requireNonNull(surface, "surface");
+        Objects.requireNonNull(faces, "faces");
         if (pattern < 1 || pattern > PATTERNS) {
             throw new IllegalArgumentException("pattern must be 1 to " + PATTERNS + ", got " + pattern);
         }
         size = size.copy();
+        surface = surface.filter(id -> !id.isEmpty());
+        EnumMap<GreyboxFace, String> copied = new EnumMap<>(GreyboxFace.class);
+        faces.forEach((face, id) -> {
+            if (!id.isEmpty()) {
+                copied.put(face, id);
+            }
+        });
+        faces = Collections.unmodifiableMap(copied);
+    }
+
+    public Greybox(GreyboxShape shape, Vec3 size, GreyboxColor color, int pattern) {
+        this(shape, size, color, pattern, Maybe.none(), Map.of());
     }
 
     /** A greybox with the default colour and pattern. */
@@ -56,19 +82,35 @@ public record Greybox(GreyboxShape shape, Vec3 size, GreyboxColor color, int pat
     }
 
     public Greybox withShape(GreyboxShape newShape) {
-        return new Greybox(newShape, size, color, pattern);
+        return new Greybox(newShape, size, color, pattern, surface, faces);
     }
 
     public Greybox withSize(Vec3 newSize) {
-        return new Greybox(shape, newSize, color, pattern);
+        return new Greybox(shape, newSize, color, pattern, surface, faces);
     }
 
     public Greybox withColor(GreyboxColor newColor) {
-        return new Greybox(shape, size, newColor, pattern);
+        return new Greybox(shape, size, newColor, pattern, surface, faces);
     }
 
     public Greybox withPattern(int newPattern) {
-        return new Greybox(shape, size, color, newPattern);
+        return new Greybox(shape, size, color, newPattern, surface, faces);
+    }
+
+    public Greybox withSurface(Maybe<String> newSurface) {
+        return new Greybox(shape, size, color, pattern, newSurface, faces);
+    }
+
+    public Greybox withFace(GreyboxFace face, Maybe<String> newSurface) {
+        EnumMap<GreyboxFace, String> changed = new EnumMap<>(GreyboxFace.class);
+        changed.putAll(faces);
+        changed.remove(face);
+        newSurface.ifSome(id -> changed.put(face, id));
+        return new Greybox(shape, size, color, pattern, surface, changed);
+    }
+
+    public Maybe<String> faceSurface(GreyboxFace face) {
+        return Maybe.ofNullable(faces.get(face));
     }
 
     /** The bundled prototype texture of this pattern in this colour, as a classpath resource. */
@@ -91,12 +133,22 @@ public record Greybox(GreyboxShape shape, Vec3 size, GreyboxColor color, int pat
         float[] size = numbers(json.path(SIZE), 3, new float[] { 1, 1, 1 });
         Maybe<GreyboxColor> color = color(json.path(COLOR));
         int pattern = pattern(json.path(PATTERN));
+        JsonNode surface = json.path(SURFACE);
+        Map<GreyboxFace, String> faces = faces(json.path(FACES));
 
-        if (shape.isNone() || size == null || color.isNone() || pattern == 0) {
+        boolean badSurface = !surface.isMissingNode() && !surface.isNull() && !surface.isTextual();
+        if (shape.isNone() || size == null || color.isNone() || pattern == 0 || badSurface || faces == null) {
             return Maybe.none();
         }
 
-        return Maybe.some(new Greybox(shape.unwrap(), new Vec3(size[0], size[1], size[2]), color.unwrap(), pattern));
+        return Maybe.some(new Greybox(
+            shape.unwrap(),
+            new Vec3(size[0], size[1], size[2]),
+            color.unwrap(),
+            pattern,
+            surface.isTextual() ? Maybe.some(surface.textValue()) : Maybe.none(),
+            faces
+        ));
     }
 
     public void writeTo(SceneNode node) {
@@ -108,6 +160,29 @@ public record Greybox(GreyboxShape shape, Vec3 size, GreyboxColor color, int pat
 
         json.put(PATTERN, pattern);
         json.put(COLOR, color.jsonName());
+        surface.ifSome(id -> json.put(SURFACE, id));
+        if (!faces.isEmpty()) {
+            ObjectNode facesJson = json.putObject(FACES);
+            faces.forEach((face, id) -> facesJson.put(face.jsonName(), id));
+        }
+    }
+
+    private static Map<GreyboxFace, String> faces(JsonNode json) {
+        if (json.isMissingNode()) {
+            return Map.of();
+        }
+        if (!json.isObject()) {
+            return null;
+        }
+        EnumMap<GreyboxFace, String> faces = new EnumMap<>(GreyboxFace.class);
+        for (Map.Entry<String, JsonNode> entry : json.properties()) {
+            Maybe<GreyboxFace> face = GreyboxFace.fromJson(entry.getKey());
+            if (face.isNone() || !entry.getValue().isTextual()) {
+                return null;
+            }
+            faces.put(face.unwrap(), entry.getValue().textValue());
+        }
+        return faces;
     }
 
     // A colour name, or the [r, g, b, a] of greyboxes saved before the prototype textures,

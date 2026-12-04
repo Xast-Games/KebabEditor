@@ -8,6 +8,7 @@ import org.xast.kebab.math.Mat4;
 import org.xast.kebab.math.Vec3;
 import org.xast.kebab.scene.model.Scene;
 import org.xast.kebab.scene.model.SceneNode;
+import org.xast.kebab.surface.SurfaceLibrary;
 import org.xast.kebab.utils.Maybe;
 
 /** 
@@ -25,7 +26,8 @@ public record RenderContext(
     Maybe<Path> sceneFile,
     Maybe<BehaviorContext> behaviors,
     List<SceneNode> selection,
-    Maybe<PlacementPreview> placement
+    Maybe<PlacementPreview> placement,
+    SurfaceLibrary surfaces
 ) {
 
     public static RenderContext of(
@@ -36,7 +38,8 @@ public record RenderContext(
         Maybe<Path> sceneFile,
         Maybe<BehaviorContext> behaviors,
         List<SceneNode> selection,
-        Maybe<PlacementPreview> placement
+        Maybe<PlacementPreview> placement,
+        SurfaceLibrary surfaces
     ) {
         Mat4 view = camera.view();
         Mat4 projection = camera.projection(width / (float) Math.max(height, 1));
@@ -52,7 +55,8 @@ public record RenderContext(
             sceneFile,
             behaviors,
             List.copyOf(selection),
-            placement
+            placement,
+            surfaces
         );
     }
 

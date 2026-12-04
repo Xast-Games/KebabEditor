@@ -13,6 +13,7 @@ import org.xast.kebab.archetype.definition.ArchetypeRegistry;
 import org.xast.kebab.math.Vec3;
 import org.xast.kebab.scene.io.GltfSceneReader;
 import org.xast.kebab.scene.io.GltfSceneWriter;
+import org.xast.kebab.utils.Maybe;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -94,6 +95,43 @@ class GreyboxTest {
         assertTrue(Vec3.one().approxEquals(greybox.size(), 0f));
         assertEquals(GreyboxColor.ORANGE, greybox.color());
         assertEquals(1, greybox.pattern());
+    }
+
+    @Test
+    void surfacesAndFaceOverridesRoundTrip() {
+        SceneNode node = new SceneNode("wall");
+        Greybox written = new Greybox(GreyboxShape.BOX, new Vec3(6, 3, 0.5f))
+            .withSurface(Maybe.some("brick"))
+            .withFace(GreyboxFace.FRONT, Maybe.some("plaster"));
+
+        written.writeTo(node);
+        Greybox read = Greybox.of(node).unwrap();
+
+        assertEquals(Maybe.some("brick"), read.surface());
+        assertEquals(Maybe.some("plaster"), read.faceSurface(GreyboxFace.FRONT));
+        assertTrue(read.faceSurface(GreyboxFace.BACK).isNone());
+        assertEquals("plaster", node.getRawJson().path("extras").path("kebab").path("greybox").path("faces").path("+z").asText());
+    }
+
+    @Test
+    void emptySurfacesClearTheOverride() {
+        Greybox greybox = Greybox.unit(GreyboxShape.BOX)
+            .withSurface(Maybe.some("brick"))
+            .withFace(GreyboxFace.TOP, Maybe.some("parquet"))
+            .withSurface(Maybe.some(""))
+            .withFace(GreyboxFace.TOP, Maybe.some(""));
+
+        assertTrue(greybox.surface().isNone());
+        assertTrue(greybox.faces().isEmpty());
+    }
+
+    @Test
+    void malformedSurfacesOrFacesHaveNone() throws Exception {
+        for (String bad : List.of("\"surface\": 3", "\"faces\": [\"brick\"]", "\"faces\": { \"+w\": \"brick\" }",
+            "\"faces\": { \"+x\": 1 }")) {
+            assertTrue(Greybox.of(node(greybox(bad))).isNone(), bad);
+        }
+        assertEquals(Maybe.some("brick"), Greybox.of(node(greybox("\"surface\": \"brick\""))).unwrap().surface());
     }
 
     private static String greybox(String field) {

@@ -14,10 +14,25 @@ public final class Meshes {
     public static final MeshData QUAD = quad();
     public static final MeshData ARROW_LINES = arrowLines();
     public static final MeshData CONE_LINES = coneLines(DEFAULT_CONE_SEGMENTS);
+    public static final int ALL_CUBE_FACES = 0b111111;
+
+    private static final MeshData[] CUBE_FACE_SETS = new MeshData[ALL_CUBE_FACES + 1];
 
     private Meshes() {}
 
     public static MeshData cubeTriangles() {
+        return cubeTriangles(ALL_CUBE_FACES);
+    }
+
+    public static MeshData cubeFaces(int mask) {
+        int faces = mask & ALL_CUBE_FACES;
+        if (CUBE_FACE_SETS[faces] == null) {
+            CUBE_FACE_SETS[faces] = faces == ALL_CUBE_FACES ? CUBE_TRIANGLES : cubeTriangles(faces);
+        }
+        return CUBE_FACE_SETS[faces];
+    }
+
+    private static MeshData cubeTriangles(int mask) {
         // Each face: normal n and tangents u, v with u x v = n, so corners wind counter-clockwise.
         float[][] faces = {
             { 1, 0, 0,   0, 1, 0,   0, 0, 1 },
@@ -30,13 +45,19 @@ public final class Meshes {
         float[][] corners = { { -1, -1 }, { 1, -1 }, { 1, 1 }, { -1, 1 } };
         float[][] cornerUvs = { { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 1 } };
 
-        float[] positions = new float[24 * 3];
-        float[] normals = new float[24 * 3];
-        float[] uvs = new float[24 * 2];
-        int[] indices = new int[36];
+        int count = Integer.bitCount(mask & ALL_CUBE_FACES);
+        float[] positions = new float[count * 4 * 3];
+        float[] normals = new float[count * 4 * 3];
+        float[] uvs = new float[count * 4 * 2];
+        int[] indices = new int[count * 6];
 
-        for (int f = 0; f < faces.length; f++) {
-            float[] face = faces[f];
+        int f = -1;
+        for (int source = 0; source < faces.length; source++) {
+            if ((mask & (1 << source)) == 0) {
+                continue;
+            }
+            f++;
+            float[] face = faces[source];
 
             for (int c = 0; c < 4; c++) {
                 int vertex = f * 4 + c;

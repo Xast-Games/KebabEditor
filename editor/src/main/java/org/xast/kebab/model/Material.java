@@ -7,7 +7,9 @@ public record Material(
     Color baseColor,
     TextureSlot baseTexture,
     AlphaMode alpha,
-    boolean doubleSided
+    boolean doubleSided,
+    float tileWidth,
+    float tileHeight
 ) {
 
     public static final Material DEFAULT = solid(new Color(180, 180, 185));
@@ -16,6 +18,13 @@ public record Material(
         Objects.requireNonNull(baseColor, "baseColor");
         Objects.requireNonNull(baseTexture, "baseTexture");
         Objects.requireNonNull(alpha, "alpha");
+        if (!(tileWidth > 0) || !(tileHeight > 0)) {
+            throw new IllegalArgumentException("tile must be positive, got " + tileWidth + " x " + tileHeight);
+        }
+    }
+
+    public Material(Color baseColor, TextureSlot baseTexture, AlphaMode alpha, boolean doubleSided) {
+        this(baseColor, baseTexture, alpha, doubleSided, 1f, 1f);
     }
 
     public static Material solid(Color color) {
@@ -25,6 +34,10 @@ public record Material(
     }
 
     public Material withBaseColor(Color color) {
-        return new Material(color, baseTexture, alpha, doubleSided);
+        return new Material(color, baseTexture, alpha, doubleSided, tileWidth, tileHeight);
+    }
+
+    public Material withTile(float width, float height) {
+        return new Material(baseColor, baseTexture, alpha, doubleSided, width, height);
     }
 }

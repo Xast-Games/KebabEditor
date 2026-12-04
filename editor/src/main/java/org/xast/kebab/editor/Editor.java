@@ -33,6 +33,7 @@ import org.xast.kebab.scene.model.Scene;
 import org.xast.kebab.scene.model.SceneNode;
 import org.xast.kebab.scene.resolve.ModelResolver;
 import org.xast.kebab.scene.resolve.PrefabResolver;
+import org.xast.kebab.surface.SurfaceLibrary;
 import org.xast.kebab.utils.Maybe;
 
 import lombok.Getter;
@@ -279,6 +280,10 @@ public class Editor {
 
     public Maybe<PrefabResolver> prefabResolver() {
         return projectManager.prefabResolver();
+    }
+
+    public SurfaceLibrary surfaces() {
+        return projectManager.surfaces();
     }
 
     public boolean isBuiltinArchetype(String archetypeId) {

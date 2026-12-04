@@ -13,7 +13,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.text.ParseException;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.IntStream;
@@ -33,8 +35,11 @@ import org.xast.kebab.logging.LogService;
 import org.xast.kebab.math.Vec3;
 import org.xast.kebab.scene.model.Greybox;
 import org.xast.kebab.scene.model.GreyboxColor;
+import org.xast.kebab.scene.model.GreyboxFace;
 import org.xast.kebab.scene.model.GreyboxShape;
 import org.xast.kebab.scene.model.SceneNode;
+import org.xast.kebab.surface.Surface;
+import org.xast.kebab.surface.SurfaceLibrary;
 import org.xast.kebab.ui.NumberSpinner;
 import org.xast.kebab.utils.KebabStyle;
 import org.xast.kebab.utils.Maybe;
@@ -76,6 +81,25 @@ final class GreyboxSection extends InspectorSection {
         Integer[] patterns = IntStream.rangeClosed(1, Greybox.PATTERNS).boxed().toArray(Integer[]::new);
         body.add(row("Pattern", combo("greybox.pattern", patterns, Greybox::pattern, Greybox::withPattern,
             pattern -> new JLabel(String.format("Pattern %02d", pattern), thumbnail(pattern), JLabel.LEADING))));
+
+        SurfaceLibrary library = editor.surfaces();
+        String[] surfaces = surfaceItems(library);
+        body.add(row("Surface", combo(
+            "greybox.surface",
+            surfaces,
+            greybox -> greybox.surface().unwrapOr(""),
+            (greybox, id) -> greybox.withSurface(Maybe.some(id)),
+            id -> new JLabel(surfaceLabel(library, id, "Prototype"))
+        )));
+        for (GreyboxFace face : GreyboxFace.values()) {
+            body.add(row(face.displayName() + " face", combo(
+                "greybox.face." + face.jsonName(),
+                surfaces,
+                greybox -> greybox.faceSurface(face).unwrapOr(""),
+                (greybox, id) -> greybox.withFace(face, Maybe.some(id)),
+                id -> new JLabel(surfaceLabel(library, id, "Room or box surface"))
+            )));
+        }
 
         refresh();
     }
@@ -218,6 +242,24 @@ final class GreyboxSection extends InspectorSection {
 
     private Maybe<Greybox> current() {
         return Greybox.of(node);
+    }
+
+    private String[] surfaceItems(SurfaceLibrary library) {
+        Set<String> items = new LinkedHashSet<>();
+        items.add("");
+        items.addAll(library.ids());
+        current().ifSome(greybox -> {
+            greybox.surface().ifSome(items::add);
+            items.addAll(greybox.faces().values());
+        });
+        return items.toArray(String[]::new);
+    }
+
+    private static String surfaceLabel(SurfaceLibrary library, String id, String empty) {
+        if (id.isEmpty()) {
+            return empty;
+        }
+        return library.get(id).mapOr(id + " (missing)", Surface::name);
     }
 
     private static JPanel row(String title, JPanel editor) {

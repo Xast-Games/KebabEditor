@@ -674,7 +674,8 @@ public class EditorView extends GLJPanel implements GLEventListener, GizmoIntera
             behaviorContext(),
             // While playing, nothing is selected or being placed, so no gizmo or ghost shows.
             isPlaytesting() ? List.of() : editor.selection().nodes(),
-            isPlaytesting() ? Maybe.none() : placement.preview()
+            isPlaytesting() ? Maybe.none() : placement.preview(),
+            editor.surfaces()
         );
 
         for (RenderPass pass : passes) {
