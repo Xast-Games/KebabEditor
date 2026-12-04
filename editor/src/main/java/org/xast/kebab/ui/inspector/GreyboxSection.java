@@ -41,7 +41,7 @@ import org.xast.kebab.scene.model.SceneNode;
 import org.xast.kebab.surface.Surface;
 import org.xast.kebab.surface.SurfaceLibrary;
 import org.xast.kebab.ui.NumberSpinner;
-import org.xast.kebab.utils.KebabStyle;
+import org.xast.kebab.utils.Fonts;
 import org.xast.kebab.utils.Maybe;
 
 /**
@@ -118,7 +118,7 @@ final class GreyboxSection extends InspectorSection {
     ) {
         JComboBox<T> combo = new JComboBox<>(items);
         combo.setName(name);
-        combo.setFont(KebabStyle.getCurrent().uiFont());
+        combo.setFont(Fonts.ui());
         combo.setMaximumRowCount(items.length);
         combo.setRenderer(new DefaultListCellRenderer() {
             @Override
