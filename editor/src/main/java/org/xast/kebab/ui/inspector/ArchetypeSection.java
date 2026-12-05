@@ -98,6 +98,7 @@ final class ArchetypeSection extends InspectorSection {
         ParamValueEditor control = new ParamValueEditor(validation, editor::sceneNodes);
         control.setName("param." + name);
         control.setPathBase(() -> editor.currentSceneFile().map(file -> file.toAbsolutePath().getParent()));
+        control.setSurfaces(editor::surfaces);
         control.addCommitListener(() -> commit(instance, name, control));
         controls.put(name, control);
 

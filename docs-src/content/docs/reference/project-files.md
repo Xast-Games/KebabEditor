@@ -103,6 +103,8 @@ The project's surfaces, next to `kebab-project.json` and shared by all scenes. E
 
 Texture paths are relative to `assetRoot`.
 
+**Project > Manage surfaces** lists the surfaces by name and creates, edits, duplicates and deletes them without editing the file by hand. You pick each texture yourself; for a new surface the id and name are suggested from the folder of the colour texture. An id cannot be changed after it is created, since scenes refer to it. Entries the editor does not touch, and fields it does not know, are left as they are. After editing the file in a text editor, press **Reload from file** in the same window.
+
 ## kebab-project.json
 
 | Field | Meaning |

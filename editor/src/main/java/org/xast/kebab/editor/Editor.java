@@ -33,6 +33,7 @@ import org.xast.kebab.scene.model.Scene;
 import org.xast.kebab.scene.model.SceneNode;
 import org.xast.kebab.scene.resolve.ModelResolver;
 import org.xast.kebab.scene.resolve.PrefabResolver;
+import org.xast.kebab.surface.Surface;
 import org.xast.kebab.surface.SurfaceLibrary;
 import org.xast.kebab.utils.Maybe;
 
@@ -284,6 +285,26 @@ public class Editor {
 
     public SurfaceLibrary surfaces() {
         return projectManager.surfaces();
+    }
+
+    public void addSurface(Surface surface) throws IOException {
+        projectManager.addSurface(surface);
+        sceneChanged();
+    }
+
+    public void replaceSurface(Surface surface) throws IOException {
+        projectManager.replaceSurface(surface);
+        sceneChanged();
+    }
+
+    public void removeSurface(String id) throws IOException {
+        projectManager.removeSurface(id);
+        sceneChanged();
+    }
+
+    public void reloadSurfaces() {
+        projectManager.reloadSurfaces();
+        sceneChanged();
     }
 
     public boolean isBuiltinArchetype(String archetypeId) {

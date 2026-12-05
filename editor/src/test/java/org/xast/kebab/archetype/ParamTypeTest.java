@@ -26,6 +26,22 @@ class ParamTypeTest {
     }
 
     @Test
+    void roomSurfacesAreSurfaceParamsStoredAsText() throws Exception {
+        ArchetypeCatalog catalog = new ArchetypeCatalog(new org.xast.kebab.archetype.definition.ArchetypeRegistry());
+        ArchetypeInstanceJson saved = new ArchetypeInstanceJson(
+            BuiltinArchetypes.ROOM,
+            Map.of("walls", JsonNodeFactory.instance.textNode("plaster"))
+        );
+
+        ArchetypeInstance instance = org.junit.jupiter.api.Assertions.assertInstanceOf(ArchetypeInstance.class, saved.toInstance(catalog));
+
+        assertEquals(ParamType.SURFACE, instance.getDefinition().getParams().get("walls").type());
+        assertEquals("plaster", instance.get("walls"));
+        assertEquals("", instance.get("floor"));
+        assertEquals("plaster", ArchetypeInstanceJson.from(instance).params().get("walls").textValue());
+    }
+
+    @Test
     void aRelPathSurvivesALoadAndSaveRoundTrip() throws Exception {
         ArchetypeCatalog catalog = new ArchetypeCatalog(new org.xast.kebab.archetype.definition.ArchetypeRegistry());
         ArchetypeInstanceJson saved = new ArchetypeInstanceJson(

@@ -66,9 +66,9 @@ public final class BuiltinArchetypes {
         new ArchetypeDefinition(ROOM)
             .withDisplayName("Room")
             .withSingle()
-            .withParam("walls",   ParamType.STRING, "")
-            .withParam("floor",   ParamType.STRING, "")
-            .withParam("ceiling", ParamType.STRING, ""),
+            .withParam("walls",   ParamType.SURFACE, "")
+            .withParam("floor",   ParamType.SURFACE, "")
+            .withParam("ceiling", ParamType.SURFACE, ""),
 
         new ArchetypeDefinition(POINT_LIGHT)
             .withDisplayName("Point Light")

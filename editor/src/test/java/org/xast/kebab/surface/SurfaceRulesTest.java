@@ -64,6 +64,25 @@ class SurfaceRulesTest {
         assertTrue(!room.contains(new Vec3(0, 0, 5.1f)));
     }
 
+    @Test
+    void usesCountGreyboxesFacesAndSurfaceParams() throws Exception {
+        SceneNode wall = at(new Vec3(0, 0, 0));
+        new Greybox(GreyboxShape.BOX, new Vec3(1, 1, 1))
+            .withSurface(Maybe.some("wallpaper"))
+            .withFace(GreyboxFace.TOP, Maybe.some("wallpaper"))
+            .withFace(GreyboxFace.LEFT, Maybe.some("brick"))
+            .writeTo(wall);
+        SceneNode room = at(new Vec3(0, 0, 3));
+        new Greybox(GreyboxShape.BOX, new Vec3(4, 4, 4)).writeTo(room);
+        ArchetypeInstance params = new ArchetypeInstance(BuiltinArchetypes.find(BuiltinArchetypes.ROOM).unwrap());
+        params.set(Room.WALLS, "wallpaper");
+        room.addArchetype(params);
+
+        assertEquals(3, SurfaceRules.uses(List.of(wall, room), "wallpaper"));
+        assertEquals(1, SurfaceRules.uses(List.of(wall, room), "brick"));
+        assertEquals(0, SurfaceRules.uses(List.of(wall, room), "parquet"));
+    }
+
     private static Maybe<String> surface(Greybox greybox, GreyboxFace face, SceneNode node, List<Room> rooms, SurfaceLibrary library) {
         return SurfaceRules.faceSurface(greybox, face, node.worldMatrix(), rooms, library);
     }

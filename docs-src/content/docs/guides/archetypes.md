@@ -24,7 +24,7 @@ Your definitions are stored in `archetypes.json` next to the scene. The built-in
 
 ## Parameter types
 
-`int`, `float`, `bool`, `string`, relative path, `vec3`, color and node reference.
+`int`, `float`, `bool`, `string`, relative path, `vec3`, color, node reference and surface. A surface parameter stores a surface id as text and is picked from the project's surfaces, sorted by name.
 
 ## Defaults for new instances
 

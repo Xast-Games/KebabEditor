@@ -40,4 +40,10 @@ public record ProjectRepository(
             scene, archetypeCatalog, modelResolver, prefabResolver, newAssets, newProjectFile, surfaces
         );
     }
+
+    public ProjectRepository withSurfaces(SurfaceLibrary newSurfaces) {
+        return new ProjectRepository(
+            scene, archetypeCatalog, modelResolver, prefabResolver, assets, projectFile, newSurfaces
+        );
+    }
 }

@@ -53,9 +53,14 @@ public class FileProjectLoader implements ProjectLoader {
 
         PrefabResolver prefabResolver = new CachingPrefabResolver(sceneReader, catalog, projectRoot);
 
-        SurfaceLibrary surfaces = SurfaceLibrary.load(SurfaceLibrary.fileFor(scope.projectFile()), projectRoot, mapper);
+        SurfaceLibrary surfaces = surfaces(scope.projectFile(), projectRoot);
 
         return new ProjectRepository(scene, catalog, modelResolver, prefabResolver, assets, scope.projectFile(), surfaces);
+    }
+
+    @Override
+    public SurfaceLibrary surfaces(Path projectFile, Path assetRoot) {
+        return SurfaceLibrary.load(SurfaceLibrary.fileFor(projectFile), assetRoot, mapper);
     }
 
     // Projects made before archetypes moved to the project folder kept them next to the scene.

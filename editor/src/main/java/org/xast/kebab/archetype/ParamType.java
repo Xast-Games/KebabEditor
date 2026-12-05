@@ -17,7 +17,8 @@ public enum ParamType {
     REL_PATH,
     VEC3,
     NODE_REF,
-    COLOR;
+    COLOR,
+    SURFACE;
 
     public String displayName() {
         return switch (this) {
@@ -29,6 +30,7 @@ public enum ParamType {
             case NODE_REF   -> "NodeRef";
             case REL_PATH   -> "RelPath";
             case COLOR      -> "Color";
+            case SURFACE    -> "Surface";
         };
     }
 
@@ -52,6 +54,7 @@ public enum ParamType {
             case VEC3       -> Vec3.class;      // json: string, validated
             case NODE_REF   -> Maybe.class;     // Maybe<String>, json: @Nullable string
             case COLOR      -> Color.class;     // json: string like a Vec3 with components from 0 to 1
+            case SURFACE    -> String.class;
         };
     }
 
@@ -65,6 +68,7 @@ public enum ParamType {
             case VEC3       -> new Vec3();
             case NODE_REF   -> Maybe.none(); // Maybe<String>
             case COLOR      -> Color.BLACK;
+            case SURFACE    -> "";
         };
     }
 }
