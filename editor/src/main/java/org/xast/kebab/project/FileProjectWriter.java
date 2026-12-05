@@ -14,10 +14,14 @@ import org.xast.kebab.archetype.definition.ArchetypeRegistryJson;
 import org.xast.kebab.scene.error.SceneFormatException;
 import org.xast.kebab.scene.io.SceneWriter;
 import org.xast.kebab.scene.model.Scene;
+import org.xast.kebab.surface.Surface;
+import org.xast.kebab.surface.SurfaceLibrary;
 import org.xast.kebab.utils.AtomicFiles;
 import org.xast.kebab.utils.Maybe;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.MissingNode;
 
 import lombok.RequiredArgsConstructor;
 
@@ -97,5 +101,30 @@ public class FileProjectWriter implements ProjectWriter {
             ProjectTemplates.archetypesFileFor(projectFile),
             mapper.writerWithDefaultPrettyPrinter().writeValueAsBytes(ArchetypeRegistryJson.from(registry))
         );
+    }
+
+    @Override
+    public void addSurface(Path projectFile, Path assetRoot, Surface surface) throws IOException {
+        rewriteSurfaces(projectFile, file -> SurfaceLibrary.adding(file, surface, assetRoot));
+    }
+
+    @Override
+    public void replaceSurface(Path projectFile, Path assetRoot, Surface surface) throws IOException {
+        rewriteSurfaces(projectFile, file -> SurfaceLibrary.replacing(file, surface, assetRoot));
+    }
+
+    @Override
+    public void removeSurface(Path projectFile, String id) throws IOException {
+        rewriteSurfaces(projectFile, file -> SurfaceLibrary.removing(file, id));
+    }
+
+    private interface SurfacesEdit {
+        JsonNode apply(JsonNode file) throws IOException;
+    }
+
+    private void rewriteSurfaces(Path projectFile, SurfacesEdit edit) throws IOException {
+        Path file = SurfaceLibrary.fileFor(projectFile);
+        JsonNode existing = Files.isRegularFile(file) ? mapper.readTree(Files.readString(file)) : MissingNode.getInstance();
+        AtomicFiles.write(file, mapper.writerWithDefaultPrettyPrinter().writeValueAsBytes(edit.apply(existing)));
     }
 }

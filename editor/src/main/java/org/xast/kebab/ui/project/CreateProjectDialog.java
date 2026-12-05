@@ -19,12 +19,12 @@ import javax.swing.JPanel;
 import javax.swing.JSeparator;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
-import javax.swing.UIManager;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
 import org.xast.kebab.editor.Editor;
 import org.xast.kebab.project.ProjectConfig;
+import org.xast.kebab.ui.HintText;
 import org.xast.kebab.scene.error.SceneException;
 import org.xast.kebab.utils.DialogKeys;
 import org.xast.kebab.utils.ErrorDialogs;
@@ -131,12 +131,9 @@ public class CreateProjectDialog extends JDialog {
         content.add(labeledRow("Scenes folder", Maybe.some("/"), scenesField), constraints);
 
         constraints.gridy = 2;
-        JLabel hint = new JLabel("<html>Creates kebab-project.json and archetypes.json in the location. "
-            + "File &gt; New scene puts new scenes in the scenes folder by default; leave it empty "
-            + "to keep them next to kebab-project.json.</html>");
-        hint.setFont(Fonts.ui().deriveFont(Fonts.ui().getSize2D() - 1f));
-        hint.setForeground(UIManager.getColor("Label.disabledForeground"));
-        content.add(hint, constraints);
+        content.add(HintText.of("Creates kebab-project.json and archetypes.json in the location. "
+            + "File > New scene puts new scenes in the scenes folder by default; leave it empty "
+            + "to keep them next to kebab-project.json."), constraints);
 
         constraints.gridy = 3;
         constraints.weighty = 1.0;

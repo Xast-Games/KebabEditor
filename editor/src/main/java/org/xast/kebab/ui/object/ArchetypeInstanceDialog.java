@@ -193,6 +193,7 @@ public class ArchetypeInstanceDialog extends JDialog {
 
             ParamValueEditor valueEditor = new ParamValueEditor(validation, editor::sceneNodes);
             valueEditor.setPathBase(() -> editor.currentSceneFile().map(file -> file.toAbsolutePath().getParent()));
+            valueEditor.setSurfaces(editor::surfaces);
             valueEditor.showFor(spec.type(), initialValue(definition, entry.getKey(), spec));
             GridBagConstraints editorConstraints = rowAt(row, 1);
             editorConstraints.weightx = 1.0;

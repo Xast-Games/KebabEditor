@@ -3,12 +3,20 @@ package org.xast.kebab.surface;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+
+import org.xast.kebab.archetype.ParamSpec;
+import org.xast.kebab.archetype.ParamType;
+import org.xast.kebab.archetype.error.UnknownParamException;
+import org.xast.kebab.archetype.instance.ArchetypeInstance;
+import org.xast.kebab.archetype.instance.NodeArchetype;
 
 import org.xast.kebab.math.Mat4;
 import org.xast.kebab.math.Vec3;
 import org.xast.kebab.scene.model.Greybox;
 import org.xast.kebab.scene.model.GreyboxFace;
 import org.xast.kebab.scene.model.Scene;
+import org.xast.kebab.scene.model.SceneNode;
 import org.xast.kebab.utils.Maybe;
 
 public final class SurfaceRules {
@@ -21,6 +29,38 @@ public final class SurfaceRules {
         List<Room> rooms = new ArrayList<>();
         scene.traverse().forEach(node -> Room.of(node).ifSome(rooms::add));
         return rooms;
+    }
+
+    public static int uses(List<SceneNode> nodes, String id) {
+        int uses = 0;
+        for (SceneNode node : nodes) {
+            Maybe<Greybox> greybox = Greybox.of(node);
+            if (greybox.isSome()) {
+                uses += greybox.unwrap().surface().isSomeAnd(id::equals) ? 1 : 0;
+                uses += (int) greybox.unwrap().faces().values().stream().filter(id::equals).count();
+            }
+            for (NodeArchetype archetype : node.getArchetypes()) {
+                if (archetype instanceof ArchetypeInstance instance) {
+                    uses += uses(instance, id);
+                }
+            }
+        }
+        return uses;
+    }
+
+    private static int uses(ArchetypeInstance instance, String id) {
+        int uses = 0;
+        for (Map.Entry<String, ParamSpec> param : instance.getDefinition().getParams().entrySet()) {
+            if (param.getValue().type() != ParamType.SURFACE) {
+                continue;
+            }
+            try {
+                uses += id.equals(instance.get(param.getKey())) ? 1 : 0;
+            } catch (UnknownParamException e) {
+                continue;
+            }
+        }
+        return uses;
     }
 
     public static Maybe<String> faceSurface(

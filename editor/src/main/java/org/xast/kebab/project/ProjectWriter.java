@@ -7,6 +7,7 @@ import java.util.List;
 import org.xast.kebab.archetype.definition.ArchetypeRegistry;
 import org.xast.kebab.scene.error.SceneFormatException;
 import org.xast.kebab.scene.model.Scene;
+import org.xast.kebab.surface.Surface;
 import org.xast.kebab.utils.Maybe;
 
 public interface ProjectWriter {
@@ -46,4 +47,10 @@ public interface ProjectWriter {
 
     /** @param projectFile the kebab-project.json, or the scene of a project without one */
     void saveArchetypes(Path projectFile, ArchetypeRegistry registry) throws IOException;
+
+    void addSurface(Path projectFile, Path assetRoot, Surface surface) throws IOException;
+
+    void replaceSurface(Path projectFile, Path assetRoot, Surface surface) throws IOException;
+
+    void removeSurface(Path projectFile, String id) throws IOException;
 }

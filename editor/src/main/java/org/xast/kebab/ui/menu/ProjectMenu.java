@@ -9,6 +9,7 @@ import org.xast.kebab.ui.menu.generic.Menu;
 import org.xast.kebab.ui.menu.generic.MenuItem;
 import org.xast.kebab.ui.menu.generic.SingleItem;
 import org.xast.kebab.ui.project.AssetScopeDialog;
+import org.xast.kebab.ui.surface.SurfaceManagerDialog;
 import org.xast.kebab.utils.Maybe;
 
 public class ProjectMenu extends Menu {
@@ -28,13 +29,20 @@ public class ProjectMenu extends Menu {
             () -> new AssetScopeDialog(frame, editor).setVisible(true)
         );
 
+        SingleItem manageSurfaces = new SingleItem(
+            "Manage surfaces",
+            Maybe.none(),
+            () -> new SurfaceManagerDialog(frame, editor).setVisible(true)
+        );
+
         Runnable updateEnabled = () -> {
             manageArchetypes.setEnabled(editor.isProjectOpen());
             assetFolders.setEnabled(editor.isProjectOpen());
+            manageSurfaces.setEnabled(editor.isProjectOpen());
         };
         updateEnabled.run();
         editor.addProjectListener(updateEnabled);
 
-        setItems(new MenuItem[] { manageArchetypes, assetFolders });
+        setItems(new MenuItem[] { manageArchetypes, manageSurfaces, assetFolders });
     }
 }

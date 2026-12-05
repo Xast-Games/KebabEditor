@@ -32,6 +32,7 @@ import org.xast.kebab.archetype.instance.NodeArchetype;
 import org.xast.kebab.editor.Editor;
 import org.xast.kebab.scene.model.Greybox;
 import org.xast.kebab.scene.model.SceneNode;
+import org.xast.kebab.surface.SurfaceLibrary;
 import org.xast.kebab.utils.Fonts;
 import org.xast.kebab.utils.LucideIcon;
 import org.xast.kebab.utils.Maybe;
@@ -62,6 +63,7 @@ public final class InspectorPane extends JPanel implements AutoCloseable {
     private Maybe<GreyboxSection> greybox = Maybe.none();
     // Whether the inspected node had a greybox section when it was built
     private boolean shownGreybox;
+    private SurfaceLibrary shownSurfaces;
     private JButton add;
 
     public InspectorPane(Editor editor) {
@@ -148,7 +150,7 @@ public final class InspectorPane extends JPanel implements AutoCloseable {
         List<SectionState> nextStructure = selected == null ? List.of() : structureOf(selected);
         boolean nextGreybox = selected != null && Greybox.of(selected).isSome();
         if (selected != node || !structure.equals(nextStructure) || nextGreybox != shownGreybox
-            || content.getComponentCount() == 0) {
+            || editor.surfaces() != shownSurfaces || content.getComponentCount() == 0) {
             rebuild(selected, nextStructure);
         }
 
@@ -175,6 +177,7 @@ public final class InspectorPane extends JPanel implements AutoCloseable {
         structure = nextStructure;
         greybox = Maybe.none();
         shownGreybox = node != null && Greybox.of(node).isSome();
+        shownSurfaces = editor.surfaces();
         content.removeAll();
 
         if (node == null) {

@@ -23,6 +23,8 @@ import javax.swing.SwingUtilities;
 import org.xast.kebab.archetype.ParamType;
 import org.xast.kebab.math.Vec3;
 import org.xast.kebab.scene.model.SceneNode;
+import org.xast.kebab.surface.Surface;
+import org.xast.kebab.surface.SurfaceLibrary;
 import org.xast.kebab.ui.NumberSpinner;
 import org.xast.kebab.ui.validation.FieldValidator;
 import org.xast.kebab.ui.validation.ValidationGroup;
@@ -42,9 +44,12 @@ public final class ParamValueEditor extends JPanel {
     private final java.util.List<Runnable> commitListeners = new java.util.ArrayList<>();
     private boolean updating;
     private Supplier<Maybe<java.nio.file.Path>> pathBase = Maybe::none;
+    private Maybe<Supplier<SurfaceLibrary>> surfaces = Maybe.none();
 
     /** Scene-relative paths are available when this editor is used on an instance. */
     public void setPathBase(Supplier<Maybe<java.nio.file.Path>> base) { pathBase = base; }
+
+    public void setSurfaces(Supplier<SurfaceLibrary> library) { surfaces = Maybe.some(library); }
 
     /** Commits only on Enter, focus loss or an explicit control action, never on typing. */
     public void addCommitListener(Runnable listener) { commitListeners.add(listener); }
@@ -107,6 +112,9 @@ public final class ParamValueEditor extends JPanel {
             case VEC3 -> vec3Editor(value instanceof Vec3 v ? v : Vec3.zero());
             case NODE_REF -> nodes.isSome() ? nodeEditor(nodes.unwrap().get(), value) : noDefault();
             case COLOR -> colorEditor(value instanceof Color c ? c : Color.BLACK);
+            case SURFACE -> surfaces.isSome()
+                ? surfaceEditor(surfaces.unwrap().get(), value instanceof String s ? s : "")
+                : textEditor(value instanceof String s ? s : "");
         };
 
         editor.setFont(Fonts.ui());
@@ -281,6 +289,40 @@ public final class ParamValueEditor extends JPanel {
         JComboBox<NodeChoice> box = new JComboBox<>(model);
         box.setSelectedItem(selected);
         reader = () -> ((NodeChoice) box.getSelectedItem()).id();
+
+        return box;
+    }
+
+    private record SurfaceChoice(String id, String label) {
+
+        @Override
+        public String toString() {
+            return label;
+        }
+    }
+
+    private JComponent surfaceEditor(SurfaceLibrary library, String current) {
+        SurfaceChoice none = new SurfaceChoice("", "(none)");
+        DefaultComboBoxModel<SurfaceChoice> model = new DefaultComboBoxModel<>();
+        model.addElement(none);
+        SurfaceChoice selected = none;
+
+        for (String id : library.ids()) {
+            SurfaceChoice choice = new SurfaceChoice(id, library.get(id).mapOr(id, Surface::name));
+            model.addElement(choice);
+            if (id.equals(current)) {
+                selected = choice;
+            }
+        }
+
+        if (selected == none && !current.isEmpty()) {
+            selected = new SurfaceChoice(current, "(missing) " + current);
+            model.addElement(selected);
+        }
+
+        JComboBox<SurfaceChoice> box = new JComboBox<>(model);
+        box.setSelectedItem(selected);
+        reader = () -> ((SurfaceChoice) box.getSelectedItem()).id();
 
         return box;
     }

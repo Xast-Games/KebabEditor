@@ -23,7 +23,8 @@ public final class ParamJson {
             case INT                -> IntNode.valueOf((Integer) value);
             case FLOAT              -> FloatNode.valueOf((Float) value);
             case BOOL               -> BooleanNode.valueOf((Boolean) value);
-            case STRING, REL_PATH   -> TextNode.valueOf((String) value);
+            case STRING, REL_PATH,
+                SURFACE             -> TextNode.valueOf((String) value);
             case VEC3               -> TextNode.valueOf(value.toString());
             case NODE_REF           -> ((Maybe<?>) value).<JsonNode>mapOr(
                 NullNode.getInstance(),
@@ -47,7 +48,7 @@ public final class ParamJson {
                 ? (Object) node.booleanValue()
                 : fail(type, node);
 
-            case STRING, REL_PATH -> node.isTextual()
+            case STRING, REL_PATH, SURFACE -> node.isTextual()
                 ? (Object) node.textValue()
                 : fail(type, node);
                 

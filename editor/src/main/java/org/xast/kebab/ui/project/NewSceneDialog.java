@@ -20,11 +20,11 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
-import javax.swing.UIManager;
 
 import org.xast.kebab.editor.Editor;
 import org.xast.kebab.project.ProjectAssets;
 import org.xast.kebab.scene.error.SceneException;
+import org.xast.kebab.ui.HintText;
 import org.xast.kebab.ui.UnsavedChanges;
 import org.xast.kebab.ui.validation.Rule;
 import org.xast.kebab.ui.validation.Rules;
@@ -85,12 +85,9 @@ public class NewSceneDialog extends JDialog {
         content.add(labeledRow("Name", Maybe.some(".gltf"), nameField), constraints);
 
         constraints.gridy = 2;
-        JLabel hint = new JLabel("<html>The folder is relative to the asset root, " + escape(root.toString())
-            + ". It starts as the project's scenes folder (Project &gt; Asset folders). "
-            + "Leave it empty to put the scene in the root.</html>");
-        hint.setFont(Fonts.ui().deriveFont(Fonts.ui().getSize2D() - 1f));
-        hint.setForeground(UIManager.getColor("Label.disabledForeground"));
-        content.add(hint, constraints);
+        content.add(HintText.of("The folder is relative to the asset root, " + root
+            + ". It starts as the project's scenes folder (Project > Asset folders). "
+            + "Leave it empty to put the scene in the root."), constraints);
 
         return content;
     }
@@ -165,10 +162,6 @@ public class NewSceneDialog extends JDialog {
 
     private static String stripExtension(String name) {
         return name.toLowerCase(Locale.ROOT).endsWith(".gltf") ? name.substring(0, name.length() - ".gltf".length()).strip() : name;
-    }
-
-    private static String escape(String text) {
-        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
     private static JPanel labeledRow(String label, Maybe<String> suffix, JComponent field) {

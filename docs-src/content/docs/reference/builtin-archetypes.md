@@ -29,6 +29,6 @@ top = false
 
 - `model_ref` draws a glTF model in place of the object. `prefab_ref` draws a whole other scene file, and prefabs that contain themselves are rejected.
 - Missing models and textures are shown as a visible placeholder.
-- `room` gives surfaces from `surfaces.json` to the greybox faces that look into it. Its volume is a box greybox on the same object, usually with `no_volume`. See [Project files](../project-files/#surfaces).
+- `room` gives surfaces from `surfaces.json` to the greybox faces that look into it. Its three parameters are surface parameters, picked from a list in the Inspector. Its volume is a box greybox on the same object, usually with `no_volume`. See [Project files](../project-files/#surfaces).
 - `collider_box` and `trigger` are sized in the object's local space and follow its transform.
 - `no_volume` hides the object's greybox in the viewport and makes it not solid in a playtest. Unlike a trigger it reports nothing. Turn on **View > Render No Volume** to see such greyboxes as wireframes and click them; a selected one is always outlined.

@@ -18,6 +18,7 @@ import org.xast.kebab.scene.error.SceneFormatException;
 import org.xast.kebab.scene.model.Scene;
 import org.xast.kebab.scene.resolve.ModelResolver;
 import org.xast.kebab.scene.resolve.PrefabResolver;
+import org.xast.kebab.surface.Surface;
 import org.xast.kebab.surface.SurfaceLibrary;
 import org.xast.kebab.utils.Maybe;
 
@@ -139,6 +140,32 @@ public class ProjectManager {
 
     public SurfaceLibrary surfaces() {
         return repository.mapOr(SurfaceLibrary.EMPTY, ProjectRepository::surfaces);
+    }
+
+    public void addSurface(Surface surface) throws IOException {
+        ProjectRepository current = repository.expect("No project is open");
+        if (current.surfaces().contains(surface.id())) {
+            throw new IllegalArgumentException("A surface with the id `" + surface.id() + "` already exists");
+        }
+        writer.addSurface(current.projectFile(), current.assets().root(), surface);
+        reloadSurfaces();
+    }
+
+    public void replaceSurface(Surface surface) throws IOException {
+        ProjectRepository current = repository.expect("No project is open");
+        writer.replaceSurface(current.projectFile(), current.assets().root(), surface);
+        reloadSurfaces();
+    }
+
+    public void removeSurface(String id) throws IOException {
+        ProjectRepository current = repository.expect("No project is open");
+        writer.removeSurface(current.projectFile(), id);
+        reloadSurfaces();
+    }
+
+    public void reloadSurfaces() {
+        ProjectRepository current = repository.expect("No project is open");
+        repository = Maybe.some(current.withSurfaces(loader.surfaces(current.projectFile(), current.assets().root())));
     }
 
     public boolean isBuiltin(String archetypeId) {
