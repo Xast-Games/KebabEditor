@@ -21,7 +21,8 @@ public final class BuiltinBehaviors {
         entry(BuiltinArchetypes.DIR_LIGHT,        new DirLightBehavior()),
         entry(BuiltinArchetypes.SPOT_LIGHT,       new SpotLightBehavior()),
         entry(BuiltinArchetypes.SNAP_DISTANCE,    new SnapDistanceBehavior()),
-        entry(BuiltinArchetypes.PLAYER_START,     new PlayerStartBehavior())
+        entry(BuiltinArchetypes.PLAYER_START,     new PlayerStartBehavior()),
+        entry(BuiltinArchetypes.ROOM,             new RoomBehavior())
     );
 
     private BuiltinBehaviors() {}

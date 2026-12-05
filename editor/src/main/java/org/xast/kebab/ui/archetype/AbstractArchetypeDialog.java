@@ -43,9 +43,7 @@ public abstract class AbstractArchetypeDialog extends JDialog {
         validation.addListener(this::updateConfirmEnabled);
 
         singleBox.setFont(Fonts.ui());
-        singleBox.setToolTipText(
-            "<html>When on, an object can hold only one instance of this archetype. </html>"
-        );
+        singleBox.setToolTipText("When on, an object can hold only one instance of this archetype.");
 
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setLayout(new BorderLayout());

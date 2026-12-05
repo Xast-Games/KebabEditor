@@ -22,14 +22,13 @@ import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JTextArea;
 import javax.swing.JTextField;
-import javax.swing.UIManager;
 
 import org.xast.kebab.editor.Editor;
 import org.xast.kebab.project.ProjectAssets;
 import org.xast.kebab.surface.Surface;
 import org.xast.kebab.surface.SurfaceLibrary;
+import org.xast.kebab.ui.HintText;
 import org.xast.kebab.ui.NumberSpinner;
 import org.xast.kebab.ui.validation.Rules;
 import org.xast.kebab.ui.validation.ValidationGroup;
@@ -157,7 +156,7 @@ public class SurfaceDialog extends JDialog {
             labeledRow("Normal (OpenGL)",           mapRow(normalField, false)),
             labeledRow("Roughness",                 mapRow(roughnessField, false)),
             labeledRow("Ambient occlusion",         mapRow(occlusionField, false)),
-            hint()
+            HintText.of("Textures must be inside the asset root, " + root + ". Only the color map is required.")
         };
         for (int i = 0; i < rows.length; i++) {
             constraints.gridy = i;
@@ -200,20 +199,6 @@ public class SurfaceDialog extends JDialog {
                 nameField.setText(folder);
             }
         }
-    }
-
-    private JTextArea hint() {
-        JTextArea hint = new JTextArea("Textures must be inside the asset root, " + root + ". Only the color map is required.");
-        hint.setEditable(false);
-        hint.setFocusable(false);
-        hint.setOpaque(false);
-        hint.setColumns(36);
-        hint.setLineWrap(true);
-        hint.setWrapStyleWord(true);
-        hint.setBorder(BorderFactory.createEmptyBorder());
-        hint.setFont(Fonts.ui().deriveFont(Fonts.ui().getSize2D() - 1f));
-        hint.setForeground(UIManager.getColor("Label.disabledForeground"));
-        return hint;
     }
 
     private JPanel buildFooter() {
