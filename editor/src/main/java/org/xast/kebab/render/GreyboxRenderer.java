@@ -92,10 +92,7 @@ public class GreyboxRenderer implements RenderPass {
             looks.bands().forEach(band -> solids.add(new Drawable(
                 Meshes.sideBand(band.band()),
                 world,
-                band.surface().andThen(library::get).mapOrElse(
-                    () -> material(greybox),
-                    surface -> band.anchored() ? material(surface).withTile(surface.tileWidth(), 0f) : material(surface)
-                ),
+                band.surface().andThen(library::get).mapOrElse(() -> material(greybox), surface -> bandMaterial(band, surface)),
                 DrawMode.SOLID
             )));
         }
@@ -130,11 +127,26 @@ public class GreyboxRenderer implements RenderPass {
             AlphaMode.OPAQUE,
             false,
             surface.tileWidth(),
-            surface.tileHeight()
+            surface.tileHeight(),
+            false
         );
     }
 
-    record Band(Maybe<String> surface, boolean anchored, Meshes.SideBand band) {}
+    record Band(Maybe<String> surface, BandFit fit, Meshes.SideBand band) {}
+
+    enum BandFit {
+        WORLD,
+        ANCHORED,
+        STRETCHED
+    }
+
+    static Material bandMaterial(Band band, Surface surface) {
+        return switch (band.fit()) {
+            case WORLD -> material(surface);
+            case ANCHORED -> material(surface).withTile(surface.tileWidth(), 0f);
+            case STRETCHED -> material(surface).withTile(surface.tileWidth(), 0f).withClampedRows();
+        };
+    }
 
     record Looks(Map<Maybe<String>, Integer> faces, List<Band> bands) {}
 
@@ -178,7 +190,7 @@ public class GreyboxRenderer implements RenderPass {
             float vBottom = walls.mapOr(0f, surface -> (splitAt - (base - 0.5f * rise)) / surface.tileHeight());
             bands.add(new Band(
                 walls.isSome() ? trim.walls() : fallback,
-                walls.isSome(),
+                walls.isSome() ? BandFit.ANCHORED : BandFit.WORLD,
                 new Meshes.SideBand(face.ordinal(), -0.5f, split, vBottom, 0f)
             ));
         }
@@ -186,7 +198,7 @@ public class GreyboxRenderer implements RenderPass {
         float bottom = Math.max(split, -0.5f);
         bands.add(new Band(
             Maybe.some(trim.surface()),
-            true,
+            BandFit.STRETCHED,
             new Meshes.SideBand(
                 face.ordinal(),
                 bottom,

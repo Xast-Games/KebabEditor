@@ -9,7 +9,8 @@ public record Material(
     AlphaMode alpha,
     boolean doubleSided,
     float tileWidth,
-    float tileHeight
+    float tileHeight,
+    boolean clampRows
 ) {
 
     public static final Material DEFAULT = solid(new Color(180, 180, 185));
@@ -24,7 +25,7 @@ public record Material(
     }
 
     public Material(Color baseColor, TextureSlot baseTexture, AlphaMode alpha, boolean doubleSided) {
-        this(baseColor, baseTexture, alpha, doubleSided, 1f, 1f);
+        this(baseColor, baseTexture, alpha, doubleSided, 1f, 1f, false);
     }
 
     public static Material solid(Color color) {
@@ -34,10 +35,14 @@ public record Material(
     }
 
     public Material withBaseColor(Color color) {
-        return new Material(color, baseTexture, alpha, doubleSided, tileWidth, tileHeight);
+        return new Material(color, baseTexture, alpha, doubleSided, tileWidth, tileHeight, clampRows);
     }
 
     public Material withTile(float width, float height) {
-        return new Material(baseColor, baseTexture, alpha, doubleSided, width, height);
+        return new Material(baseColor, baseTexture, alpha, doubleSided, width, height, clampRows);
+    }
+
+    public Material withClampedRows() {
+        return new Material(baseColor, baseTexture, alpha, doubleSided, tileWidth, tileHeight, true);
     }
 }

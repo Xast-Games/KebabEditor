@@ -122,7 +122,10 @@ public final class DrawableRenderer {
             : Maybe.none();
         shader.setBool(gl, "uTextured", texture.isSome());
         shader.setVec2(gl, "uTile", material.tileWidth(), material.tileHeight());
-        texture.ifSome(id -> gl.glBindTexture(GL3.GL_TEXTURE_2D, id));
+        texture.ifSome(id -> {
+            gl.glBindTexture(GL3.GL_TEXTURE_2D, id);
+            gl.glTexParameteri(GL3.GL_TEXTURE_2D, GL3.GL_TEXTURE_WRAP_T, material.clampRows() ? GL3.GL_CLAMP_TO_EDGE : GL3.GL_REPEAT);
+        });
 
         if (material.doubleSided()) {
             gl.glDisable(GL3.GL_CULL_FACE);

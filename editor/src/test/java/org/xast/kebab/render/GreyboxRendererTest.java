@@ -36,8 +36,8 @@ class GreyboxRendererTest {
         int front = GreyboxFace.FRONT.ordinal();
         assertEquals(
             List.of(
-                new GreyboxRenderer.Band(Maybe.some("wallpaper"), true, new Meshes.SideBand(front, -0.5f, 0.375f, 3.5f, 0f)),
-                new GreyboxRenderer.Band(Maybe.some("plaster"), true, new Meshes.SideBand(front, 0.375f, 0.5f, 1f, 0f))
+                new GreyboxRenderer.Band(Maybe.some("wallpaper"), GreyboxRenderer.BandFit.ANCHORED, new Meshes.SideBand(front, -0.5f, 0.375f, 3.5f, 0f)),
+                new GreyboxRenderer.Band(Maybe.some("plaster"), GreyboxRenderer.BandFit.STRETCHED, new Meshes.SideBand(front, 0.375f, 0.5f, 1f, 0f))
             ),
             looks.bands()
         );
