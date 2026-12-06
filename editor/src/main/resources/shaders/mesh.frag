@@ -44,7 +44,12 @@ vec2 worldUv() {
 void main() {
     vec4 base = uColor;
     if (uTextured) {
-        base *= texture(uTexture, uWorldGrid ? worldUv() / uTile : vUv);
+        vec2 uv = vUv;
+        if (uWorldGrid) {
+            vec2 grid = worldUv();
+            uv = vec2(grid.x / uTile.x, uTile.y > 0.0 ? grid.y / uTile.y : vUv.y);
+        }
+        base *= texture(uTexture, uv);
     }
 
     if (!uLit) {

@@ -11,6 +11,7 @@ import org.xast.kebab.archetype.builtin.BuiltinArchetypes;
 import org.xast.kebab.behavior.DrawMode;
 import org.xast.kebab.behavior.Drawable;
 import org.xast.kebab.math.Mat4;
+import org.xast.kebab.math.Vec3;
 import org.xast.kebab.model.AlphaMode;
 import org.xast.kebab.model.Material;
 import org.xast.kebab.model.MeshData;
@@ -25,6 +26,7 @@ import org.xast.kebab.surface.Room;
 import org.xast.kebab.surface.Surface;
 import org.xast.kebab.surface.SurfaceLibrary;
 import org.xast.kebab.surface.SurfaceRules;
+import org.xast.kebab.surface.Trim;
 import org.xast.kebab.utils.Maybe;
 
 import com.jogamp.opengl.GL3;
@@ -80,10 +82,20 @@ public class GreyboxRenderer implements RenderPass {
         Color swatch = greybox.color().swatch();
         if (!noVolume) {
             SurfaceLibrary library = context.surfaces();
-            looks(greybox, node.worldMatrix(), rooms, library).forEach((surface, faces) -> solids.add(new Drawable(
+            Looks looks = looks(greybox, node.worldMatrix(), rooms, library);
+            looks.faces().forEach((surface, faces) -> solids.add(new Drawable(
                 greybox.shape() == GreyboxShape.BOX ? Meshes.cubeFaces(faces) : solidMesh(greybox.shape()),
                 world,
                 surface.andThen(library::get).mapOrElse(() -> material(greybox), GreyboxRenderer::material),
+                DrawMode.SOLID
+            )));
+            looks.bands().forEach(band -> solids.add(new Drawable(
+                Meshes.sideBand(band.band()),
+                world,
+                band.surface().andThen(library::get).mapOrElse(
+                    () -> material(greybox),
+                    surface -> band.anchored() ? material(surface).withTile(surface.tileWidth(), 0f) : material(surface)
+                ),
                 DrawMode.SOLID
             )));
         }
@@ -122,17 +134,68 @@ public class GreyboxRenderer implements RenderPass {
         );
     }
 
-    static Map<Maybe<String>, Integer> looks(Greybox greybox, Mat4 nodeWorld, List<Room> rooms, SurfaceLibrary library) {
-        Map<Maybe<String>, Integer> looks = new LinkedHashMap<>();
+    record Band(Maybe<String> surface, boolean anchored, Meshes.SideBand band) {}
+
+    record Looks(Map<Maybe<String>, Integer> faces, List<Band> bands) {}
+
+    static Looks looks(Greybox greybox, Mat4 nodeWorld, List<Room> rooms, SurfaceLibrary library) {
+        Map<Maybe<String>, Integer> faces = new LinkedHashMap<>();
+        List<Band> bands = new ArrayList<>();
         if (greybox.shape() == GreyboxShape.SPHERE) {
-            looks.put(greybox.surface().filter(library::contains), Meshes.ALL_CUBE_FACES);
-            return looks;
+            faces.put(greybox.surface().filter(library::contains), Meshes.ALL_CUBE_FACES);
+            return new Looks(faces, bands);
         }
+        Mat4 unit = nodeWorld.mul(Mat4.scaling(greybox.size()));
         for (GreyboxFace face : GreyboxFace.values()) {
             Maybe<String> surface = SurfaceRules.faceSurface(greybox, face, nodeWorld, rooms, library);
-            looks.merge(surface, 1 << face.ordinal(), (a, b) -> a | b);
+            List<Band> split = SurfaceRules.faceTrim(greybox, face, nodeWorld, rooms, library)
+                .mapOr(List.of(), trim -> trimmedFace(face, unit, trim, surface, library));
+            if (split.isEmpty()) {
+                faces.merge(surface, 1 << face.ordinal(), (a, b) -> a | b);
+            } else {
+                bands.addAll(split);
+            }
         }
-        return looks;
+        return new Looks(faces, bands);
+    }
+
+    static List<Band> trimmedFace(GreyboxFace face, Mat4 unit, Trim trim, Maybe<String> fallback, SurfaceLibrary library) {
+        Vec3 onFace = face.normal().mul(0.5f);
+        float base = unit.transformPoint(onFace).getY();
+        float rise = unit.transformPoint(onFace.add(Vec3.unitY())).getY() - base;
+        if (rise <= 1e-6f) {
+            return List.of();
+        }
+        float splitAt = trim.top() - trim.height();
+        float split = (splitAt - base) / rise;
+        if (split >= 0.5f) {
+            return List.of();
+        }
+
+        List<Band> bands = new ArrayList<>();
+        if (split > -0.5f) {
+            Maybe<Surface> walls = trim.walls().andThen(library::get);
+            float vBottom = walls.mapOr(0f, surface -> (splitAt - (base - 0.5f * rise)) / surface.tileHeight());
+            bands.add(new Band(
+                walls.isSome() ? trim.walls() : fallback,
+                walls.isSome(),
+                new Meshes.SideBand(face.ordinal(), -0.5f, split, vBottom, 0f)
+            ));
+        }
+
+        float bottom = Math.max(split, -0.5f);
+        bands.add(new Band(
+            Maybe.some(trim.surface()),
+            true,
+            new Meshes.SideBand(
+                face.ordinal(),
+                bottom,
+                0.5f,
+                (trim.top() - (base + bottom * rise)) / trim.height(),
+                (trim.top() - (base + 0.5f * rise)) / trim.height()
+            )
+        ));
+        return bands;
     }
 
     static MeshData solidMesh(GreyboxShape shape) {

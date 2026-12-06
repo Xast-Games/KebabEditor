@@ -75,12 +75,8 @@ public final class SurfaceRules {
             return own;
         }
 
-        Vec3 normal = nodeWorld.transformDirection(face.normal()).normalize();
-        Vec3 center = nodeWorld.transformPoint(face.normal().mul(greybox.size()).mul(0.5f));
-        Vec3 probe = center.add(normal.mul(ROOM_PROBE));
-        Maybe<String> fromRoom = Maybe.fromOptional(rooms.stream()
-                .filter(room -> room.contains(probe))
-                .min(Comparator.comparingDouble(Room::volume)))
+        Vec3 normal = worldNormal(face, nodeWorld);
+        Maybe<String> fromRoom = enclosingRoom(greybox, face, nodeWorld, rooms)
             .andThen(room -> room.facing(normal))
             .filter(library::contains);
         if (fromRoom.isSome()) {
@@ -88,5 +84,35 @@ public final class SurfaceRules {
         }
 
         return greybox.surface().filter(library::contains);
+    }
+
+    public static Maybe<Trim> faceTrim(
+        Greybox greybox,
+        GreyboxFace face,
+        Mat4 nodeWorld,
+        List<Room> rooms,
+        SurfaceLibrary library
+    ) {
+        if (greybox.faceSurface(face).filter(library::contains).isSome()
+            || Math.abs(worldNormal(face, nodeWorld).getY()) > Room.WALL_LIMIT) {
+            return Maybe.none();
+        }
+        return enclosingRoom(greybox, face, nodeWorld, rooms)
+            .filter(room -> room.trimHeight() > 0f)
+            .andThen(room -> room.trim()
+                .filter(library::contains)
+                .map(surface -> new Trim(surface, room.walls().filter(library::contains), room.top(), room.trimHeight())));
+    }
+
+    private static Vec3 worldNormal(GreyboxFace face, Mat4 nodeWorld) {
+        return nodeWorld.transformDirection(face.normal()).normalize();
+    }
+
+    private static Maybe<Room> enclosingRoom(Greybox greybox, GreyboxFace face, Mat4 nodeWorld, List<Room> rooms) {
+        Vec3 center = nodeWorld.transformPoint(face.normal().mul(greybox.size()).mul(0.5f));
+        Vec3 probe = center.add(worldNormal(face, nodeWorld).mul(ROOM_PROBE));
+        return Maybe.fromOptional(rooms.stream()
+            .filter(room -> room.contains(probe))
+            .min(Comparator.comparingDouble(Room::volume)));
     }
 }

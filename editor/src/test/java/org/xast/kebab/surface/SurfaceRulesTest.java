@@ -65,6 +65,30 @@ class SurfaceRulesTest {
     }
 
     @Test
+    void wallsInsideATrimmedRoomGetTheTrim() throws Exception {
+        SurfaceLibrary library = library();
+        List<Room> rooms = List.of(trimmedRoom("plaster", 0.5f));
+        Greybox wall = new Greybox(GreyboxShape.BOX, new Vec3(2, 4, 2)).withFace(GreyboxFace.RIGHT, Maybe.some("brick"));
+        SceneNode node = at(new Vec3(0, 0, 0));
+
+        assertEquals(Maybe.some(new Trim("plaster", Maybe.some("wallpaper"), 2f, 0.5f)), trim(wall, GreyboxFace.FRONT, node, rooms, library));
+        assertTrue(trim(wall, GreyboxFace.RIGHT, node, rooms, library).isNone());
+        assertTrue(trim(wall, GreyboxFace.TOP, node, rooms, library).isNone());
+        assertTrue(trim(wall, GreyboxFace.BACK, node, rooms, library).isNone());
+    }
+
+    @Test
+    void trimsNeedAKnownSurfaceAndAHeight() throws Exception {
+        SurfaceLibrary library = library();
+        Greybox wall = new Greybox(GreyboxShape.BOX, new Vec3(2, 4, 2));
+        SceneNode node = at(new Vec3(0, 0, 0));
+
+        assertTrue(trim(wall, GreyboxFace.FRONT, node, List.of(trimmedRoom("missing", 0.5f)), library).isNone());
+        assertTrue(trim(wall, GreyboxFace.FRONT, node, List.of(trimmedRoom("plaster", 0f)), library).isNone());
+        assertTrue(trim(wall, GreyboxFace.FRONT, node, List.of(room()), library).isNone());
+    }
+
+    @Test
     void usesCountGreyboxesFacesAndSurfaceParams() throws Exception {
         SceneNode wall = at(new Vec3(0, 0, 0));
         new Greybox(GreyboxShape.BOX, new Vec3(1, 1, 1))
@@ -85,6 +109,21 @@ class SurfaceRulesTest {
 
     private static Maybe<String> surface(Greybox greybox, GreyboxFace face, SceneNode node, List<Room> rooms, SurfaceLibrary library) {
         return SurfaceRules.faceSurface(greybox, face, node.worldMatrix(), rooms, library);
+    }
+
+    private static Maybe<Trim> trim(Greybox greybox, GreyboxFace face, SceneNode node, List<Room> rooms, SurfaceLibrary library) {
+        return SurfaceRules.faceTrim(greybox, face, node.worldMatrix(), rooms, library);
+    }
+
+    private static Room trimmedRoom(String trim, float height) throws Exception {
+        SceneNode node = at(new Vec3(0, 0, 3));
+        new Greybox(GreyboxShape.BOX, new Vec3(4, 4, 4)).writeTo(node);
+        ArchetypeInstance room = new ArchetypeInstance(BuiltinArchetypes.find(BuiltinArchetypes.ROOM).unwrap());
+        room.set(Room.WALLS,       "wallpaper");
+        room.set(Room.TRIM,        trim);
+        room.set(Room.TRIM_HEIGHT, height);
+        node.addArchetype(room);
+        return Room.of(node).unwrap();
     }
 
     private static SurfaceLibrary library() throws Exception {

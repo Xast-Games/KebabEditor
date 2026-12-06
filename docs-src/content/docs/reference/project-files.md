@@ -68,6 +68,14 @@ A face gets its surface from the first of these that has one:
 
 A surface id that is not in `surfaces.json`, or whose textures cannot be read, is reported in the Logs panel and skipped.
 
+A room can also have a trim: a band along the top of its walls, such as bricks with damp stains under the ceiling. `trim` is the surface of the band and `trim_height` is its height in metres. Wall faces inside the room are split where the band starts. The band shows the whole trim texture once from top to bottom, and the walls below it repeat from that line downwards, so the two textures meet without a seam:
+
+```json
+{ "id": "room", "params": { "walls": "brick_body", "trim": "brick_trim", "trim_height": 0.6 } }
+```
+
+The trim and the walls should have the same tile width, so their columns line up. Faces with a surface of their own in `faces`, floors and ceilings are not split. A `trim_height` of 0 or an empty `trim` turns the band off.
+
 ## archetypes.json
 
 Your own archetype definitions, next to `kebab-project.json` and shared by all scenes and prefabs of the project. A project without `kebab-project.json` keeps it next to its scene. Each has an id, a display name, an optional icon, a `single` flag and typed parameters with defaults.

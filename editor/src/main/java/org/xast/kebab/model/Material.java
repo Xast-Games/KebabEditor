@@ -18,7 +18,7 @@ public record Material(
         Objects.requireNonNull(baseColor, "baseColor");
         Objects.requireNonNull(baseTexture, "baseTexture");
         Objects.requireNonNull(alpha, "alpha");
-        if (!(tileWidth > 0) || !(tileHeight > 0)) {
+        if (!(tileWidth > 0) || !(tileHeight >= 0)) {
             throw new IllegalArgumentException("tile must be positive, got " + tileWidth + " x " + tileHeight);
         }
     }

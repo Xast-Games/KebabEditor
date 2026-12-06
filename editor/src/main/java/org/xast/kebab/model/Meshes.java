@@ -1,11 +1,25 @@
 package org.xast.kebab.model;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 // Shared unit meshes that fit the [-0.5, 0.5] cube, so scaling by a full size gives that size.
 public final class Meshes {
 
     private static final int DEFAULT_SEGMENTS = 32;
     private static final int DEFAULT_RINGS = 16;
     private static final int DEFAULT_CONE_SEGMENTS = 24;
+    private static final int SIDE_BAND_CACHE = 512;
+
+    // Each face: normal n and tangents u, v with u x v = n, so corners wind counter-clockwise.
+    private static final float[][] CUBE_FACES = {
+        { 1, 0, 0,   0, 1, 0,   0, 0, 1 },
+        { -1, 0, 0,  0, 0, 1,   0, 1, 0 },
+        { 0, 1, 0,   0, 0, 1,   1, 0, 0 },
+        { 0, -1, 0,  1, 0, 0,   0, 0, 1 },
+        { 0, 0, 1,   1, 0, 0,   0, 1, 0 },
+        { 0, 0, -1,  0, 1, 0,   1, 0, 0 },
+    };
 
     public static final MeshData CUBE_TRIANGLES = cubeTriangles();
     public static final MeshData CUBE_LINES = cubeLines();
@@ -17,6 +31,14 @@ public final class Meshes {
     public static final int ALL_CUBE_FACES = 0b111111;
 
     private static final MeshData[] CUBE_FACE_SETS = new MeshData[ALL_CUBE_FACES + 1];
+    private static final Map<SideBand, MeshData> SIDE_BANDS = new LinkedHashMap<>(64, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<SideBand, MeshData> eldest) {
+            return size() > SIDE_BAND_CACHE;
+        }
+    };
+
+    public record SideBand(int face, float bottom, float top, float vBottom, float vTop) {}
 
     private Meshes() {}
 
@@ -32,16 +54,39 @@ public final class Meshes {
         return CUBE_FACE_SETS[faces];
     }
 
+    public static MeshData sideBand(SideBand band) {
+        return SIDE_BANDS.computeIfAbsent(band, Meshes::sideBandTriangles);
+    }
+
+    private static MeshData sideBandTriangles(SideBand band) {
+        float[] face = CUBE_FACES[band.face()];
+        float nx = face[0];
+        float ny = face[1];
+        float nz = face[2];
+        if (ny != 0) {
+            throw new IllegalArgumentException("a band needs a side face, got " + band.face());
+        }
+        float[] across = { -1, 1, 1, -1 };
+        float[] heights = { band.bottom(), band.bottom(), band.top(), band.top() };
+        float[] vs = { band.vBottom(), band.vBottom(), band.vTop(), band.vTop() };
+
+        float[] positions = new float[12];
+        float[] normals = new float[12];
+        float[] uvs = new float[8];
+        for (int c = 0; c < 4; c++) {
+            positions[c * 3] = 0.5f * nx + 0.5f * across[c] * nz;
+            positions[c * 3 + 1] = heights[c];
+            positions[c * 3 + 2] = 0.5f * nz - 0.5f * across[c] * nx;
+            normals[c * 3] = nx;
+            normals[c * 3 + 2] = nz;
+            uvs[c * 2] = (across[c] + 1) * 0.5f;
+            uvs[c * 2 + 1] = vs[c];
+        }
+        return MeshData.triangles(positions, normals, uvs, new int[] { 0, 1, 2, 0, 2, 3 });
+    }
+
     private static MeshData cubeTriangles(int mask) {
-        // Each face: normal n and tangents u, v with u x v = n, so corners wind counter-clockwise.
-        float[][] faces = {
-            { 1, 0, 0,   0, 1, 0,   0, 0, 1 },
-            { -1, 0, 0,  0, 0, 1,   0, 1, 0 },
-            { 0, 1, 0,   0, 0, 1,   1, 0, 0 },
-            { 0, -1, 0,  1, 0, 0,   0, 0, 1 },
-            { 0, 0, 1,   1, 0, 0,   0, 1, 0 },
-            { 0, 0, -1,  0, 1, 0,   1, 0, 0 },
-        };
+        float[][] faces = CUBE_FACES;
         float[][] corners = { { -1, -1 }, { 1, -1 }, { 1, 1 }, { -1, 1 } };
         float[][] cornerUvs = { { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 1 } };
 
