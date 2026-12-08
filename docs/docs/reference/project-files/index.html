@@ -309,8 +309,17 @@
   							
   							<li><a href="https://kebab.xast.org/docs/reference/project-files/#scene-file">Scene file</a></li>
   							
+  									<ul>
+  											
+  											<li><a href="https://kebab.xast.org/docs/reference/project-files/#surfaces">Surfaces</a></li>
+  											
+  									</ul>
+  							
   							
   							<li><a href="https://kebab.xast.org/docs/reference/project-files/#archetypes-json">archetypes.json</a></li>
+  							
+  							
+  							<li><a href="https://kebab.xast.org/docs/reference/project-files/#surfaces-json">surfaces.json</a></li>
   							
   							
   							<li><a href="https://kebab.xast.org/docs/reference/project-files/#kebab-project-json">kebab-project.json</a></li>
@@ -324,7 +333,7 @@
 
       <main class="docs-content col-lg-11 col-xl-9">
         <h1>Project files</h1>
-        <p class="lead">kebab-project.json, the scene file and archetypes.json.</p>
+        <p class="lead">kebab-project.json, the scene file, archetypes.json and surfaces.json.</p>
         <h2 id="scene-file">Scene file</h2>
 <p>A standard glTF 2.0 file. Archetype instances live under <code>extras.kebab</code> on each node:</p>
 <pre><code data-lang="json">{
@@ -340,15 +349,73 @@
   }
 }
 </code></pre>
-<p>A greybox is stored as <code>extras.kebab.greybox</code> with a <code>shape</code>, a <code>size</code> and a <code>color</code>.</p>
+<p>A greybox is stored as <code>extras.kebab.greybox</code> with a <code>shape</code> (<code>box</code> or <code>sphere</code>), a <code>size</code> (<code>[x, y, z]</code>), a <code>pattern</code> (1 to 13) and a <code>color</code> (<code>dark</code>, <code>light</code>, <code>green</code>, <code>orange</code>, <code>purple</code> or <code>red</code>). A missing <code>pattern</code> or <code>color</code> means pattern 1 in orange. Greyboxes saved with an <code>[r, g, b, a]</code> colour, before the prototype textures, open with the closest of the six colours and pattern 1, and are saved in the new form.</p>
+<h3 id="surfaces">Surfaces</h3>
+<p>A greybox can also name a <code>surface</code> from <code>surfaces.json</code>, and give single faces of a box their own surface in <code>faces</code>:</p>
+<pre><code data-lang="json">&quot;greybox&quot;: {
+  &quot;shape&quot;: &quot;box&quot;,
+  &quot;size&quot;: [6.0, 3.0, 0.5],
+  &quot;pattern&quot;: 1,
+  &quot;color&quot;: &quot;orange&quot;,
+  &quot;surface&quot;: &quot;brick_red&quot;,
+  &quot;faces&quot;: { &quot;+z&quot;: &quot;plaster_old&quot; }
+}
+</code></pre>
+<p>Faces are named after the node's local axes: <code>+x</code>, <code>-x</code>, <code>+y</code>, <code>-y</code>, <code>+z</code> and <code>-z</code>, so a face keeps its surface when the node is moved or rotated. A sphere has no faces and only uses <code>surface</code>. The <code>pattern</code> and <code>color</code> stay and are drawn when a greybox has no surface or its textures are missing.</p>
+<p>A <code>room</code> archetype gives surfaces to the faces that look into it. Its volume is a box greybox on the same node, marked <code>no_volume</code>, the same way locations use their greybox:</p>
+<pre><code data-lang="json">&quot;archetypes&quot;: [
+  { &quot;id&quot;: &quot;room&quot;, &quot;params&quot;: { &quot;walls&quot;: &quot;plaster_old&quot;, &quot;floor&quot;: &quot;parquet&quot;, &quot;ceiling&quot;: &quot;whitewash&quot; } },
+  { &quot;id&quot;: &quot;no_volume&quot;, &quot;params&quot;: {} }
+]
+</code></pre>
+<p>An empty string leaves that part unset. A face pointing up is a floor, a face pointing down is a ceiling, anything else is a wall. When rooms overlap, the smaller one wins, so a closet inside a hall keeps its own surfaces.</p>
+<p>A face gets its surface from the first of these that has one:</p>
+<ol>
+<li>the greybox's <code>faces</code> entry for that face;</li>
+<li>the room that a point 5 cm in front of the face falls into;</li>
+<li>the greybox's <code>surface</code>;</li>
+<li>the prototype texture from <code>pattern</code> and <code>color</code>.</li>
+</ol>
+<p>A surface id that is not in <code>surfaces.json</code>, or whose textures cannot be read, is reported in the Logs panel and skipped.</p>
+<p>A room can also have a trim: a band along the top of its walls, such as bricks with damp stains under the ceiling. <code>trim</code> is the surface of the band and <code>trim_height</code> is its height in metres. Wall faces inside the room are split where the band starts. The band shows the whole trim texture once from top to bottom, and the walls below it repeat from that line downwards, so the two textures meet without a seam:</p>
+<pre><code data-lang="json">{ &quot;id&quot;: &quot;room&quot;, &quot;params&quot;: { &quot;walls&quot;: &quot;brick_body&quot;, &quot;trim&quot;: &quot;brick_trim&quot;, &quot;trim_height&quot;: 0.6 } }
+</code></pre>
+<p>The trim and the walls should have the same tile width, so their columns line up. Faces with a surface of their own in <code>faces</code>, floors and ceilings are not split. A <code>trim_height</code> of 0 or an empty <code>trim</code> turns the band off.</p>
 <h2 id="archetypes-json">archetypes.json</h2>
 <p>Your own archetype definitions, next to <code>kebab-project.json</code> and shared by all scenes and prefabs of the project. A project without <code>kebab-project.json</code> keeps it next to its scene. Each has an id, a display name, an optional icon, a <code>single</code> flag and typed parameters with defaults.</p>
+<h2 id="surfaces-json">surfaces.json</h2>
+<p>The project's surfaces, next to <code>kebab-project.json</code> and shared by all scenes. Each surface is a set of textures that repeats over a greybox face, starting from world positions so that neighbouring boxes line up:</p>
+<pre><code data-lang="json">{
+  &quot;version&quot;: 1,
+  &quot;surfaces&quot;: [
+    {
+      &quot;id&quot;: &quot;plaster_old&quot;,
+      &quot;name&quot;: &quot;Old plaster&quot;,
+      &quot;tile&quot;: [2.0, 2.0],
+      &quot;color&quot;: &quot;assets/surfaces/plaster_old/color.jpg&quot;,
+      &quot;normal&quot;: &quot;assets/surfaces/plaster_old/normal.jpg&quot;,
+      &quot;roughness&quot;: &quot;assets/surfaces/plaster_old/roughness.jpg&quot;,
+      &quot;occlusion&quot;: &quot;assets/surfaces/plaster_old/occlusion.jpg&quot;
+    }
+  ]
+}
+</code></pre>
+<table><thead><tr><th>Field</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td>What greyboxes and rooms refer to</td></tr>
+<tr><td><code>name</code></td><td>Shown in the editor</td></tr>
+<tr><td><code>tile</code></td><td>Metres covered by one repeat of the textures, across and up the face</td></tr>
+<tr><td><code>color</code></td><td>Base colour texture. Required</td></tr>
+<tr><td><code>normal</code>, <code>roughness</code>, <code>occlusion</code></td><td>Optional. Missing ones use flat, neutral values</td></tr>
+</tbody></table>
+<p>Texture paths are relative to <code>assetRoot</code>.</p>
+<p><strong>Project &gt; Manage surfaces</strong> lists the surfaces by name and creates, edits, duplicates and deletes them without editing the file by hand. You pick each texture yourself; for a new surface the id and name are suggested from the folder of the colour texture. An id cannot be changed after it is created, since scenes refer to it. Entries the editor does not touch, and fields it does not know, are left as they are. After editing the file in a text editor, press <strong>Reload from file</strong> in the same window.</p>
 <h2 id="kebab-project-json">kebab-project.json</h2>
 <table><thead><tr><th>Field</th><th>Meaning</th></tr></thead><tbody>
 <tr><td><code>version</code></td><td>Always <code>1</code></td></tr>
 <tr><td><code>assetRoot</code></td><td>The explorer root, relative to the folder containing the file</td></tr>
 <tr><td><code>assetFolders</code></td><td>Folders shown under the root, relative to <code>assetRoot</code></td></tr>
-<tr><td><code>scenes</code></td><td>Scene files that open as editable scenes, relative to <code>assetRoot</code>. The first existing one opens with the project</td></tr>
+<tr><td><code>scenes</code></td><td>Scene files that open as editable scenes, relative to <code>assetRoot</code>. The first existing one opens with the project. <strong>File &gt; New scene</strong> adds to it</td></tr>
+<tr><td><code>scenesFolder</code></td><td>Where <strong>File &gt; New scene</strong> puts scenes by default, relative to <code>assetRoot</code>; <code>"."</code> is <code>assetRoot</code> itself. Optional, <code>"scenes"</code> when missing</td></tr>
 </tbody></table>
 <p>All paths must stay inside the project. <code>kebab-project.json</code> is the file you open with <strong>File &gt; Open project</strong>.</p>
 

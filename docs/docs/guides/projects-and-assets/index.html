@@ -335,16 +335,17 @@
 ├── scenes/
 │   └── level.gltf      scene: nodes, transforms and archetype instances
 ├── assets/             project assets
-└── models/             imported models (created when importing)
 </code></pre>
-<p><strong>File &gt; Create new project...</strong> asks for a location, a scenes folder (<code>scenes</code> by default) and a level name. It writes <code>kebab-project.json</code> and <code>archetypes.json</code> into the location, and the level into the scenes folder. Leave the scenes folder empty to keep everything in one folder.</p>
-<p><strong>File &gt; Open project</strong> (<code>Ctrl+O</code>) opens a <code>kebab-project.json</code> at the first scene it registers. A glTF scene file still opens directly, which is how projects without a <code>kebab-project.json</code> are opened.</p>
+<p><strong>File &gt; Create new project...</strong> asks for a location and a scenes folder (<code>scenes</code> by default). It writes <code>kebab-project.json</code> and <code>archetypes.json</code> into the location and creates the scenes folder. Leave the scenes folder empty to keep scenes next to <code>kebab-project.json</code>. A new project has no scenes yet.</p>
+<p><strong>File &gt; New scene...</strong> (<code>Ctrl+Shift+N</code>) asks for a folder, relative to the asset root, and a name. It writes an empty scene there, registers it in <code>kebab-project.json</code> and opens it. The folder starts as the project's scenes folder, which you can change in <strong>Project &gt; Asset folders...</strong>. Leave it empty to put the scene in the asset root. A folder outside the asset folders is added to them, so the scenes and prefabs you put next to the new scene show up in the explorer. If the current scene has unsaved changes, you are asked first.</p>
+<p><strong>File &gt; Open project</strong> (<code>Ctrl+O</code>) opens a <code>kebab-project.json</code> at the first scene it registers, or with no scene if it registers none. A glTF scene file still opens directly, which is how projects without a <code>kebab-project.json</code> are opened.</p>
 <p>Every scene and prefab of the project uses the same <code>archetypes.json</code>, however deep its folder is. A project whose <code>archetypes.json</code> still sits next to its scene keeps working: the editor reads that file and the next save writes the project's own. Moving the asset root takes <code>archetypes.json</code> along with <code>kebab-project.json</code>, unless the new root already has one.</p>
-<p>Saving is atomic, so a failed write cannot corrupt a level. Imported external models are copied into <code>models/</code> under the asset root, so scenes in any folder share them.</p>
+<p>Saving is atomic, so a failed write cannot corrupt a level. The editor never copies models or their textures: put them under the asset root yourself and place them from the Asset Explorer, so one file serves every scene that uses it.</p>
 <h2 id="asset-explorer">Asset Explorer</h2>
 <p>The Asset Explorer sits beside Logs. Select a folder in the tree, double-click a folder to enter it, and double-click an asset or press Enter to open it.</p>
 <ul>
 <li>A glTF or GLB file opens as a read-only <strong>model preview</strong>, unless it is registered as a scene.</li>
+<li>Drag a glTF or GLB file into the viewport to place it where the cursor points, on whatever surface or ground is under it. A model becomes an object with a <strong>Model Reference</strong>, and a registered scene an object with a <strong>Prefab Reference</strong>. A scene cannot be placed inside itself, or inside a scene it already contains. Files dropped from your file manager work the same way when they are inside the asset root; a file outside it is refused, not copied.</li>
 <li>A registered scene opens in the editor in place of the current one. If the current scene has unsaved changes, you choose <strong>Save and open</strong>, <strong>Discard and open</strong> or <strong>Cancel</strong>.</li>
 <li>The explorer refreshes when the window regains focus. <strong>File &gt; Refresh assets</strong> (<code>Ctrl+F5</code>) refreshes it on demand.</li>
 </ul>
@@ -353,11 +354,12 @@
 <pre><code data-lang="json">{
   &quot;version&quot;: 1,
   &quot;assetRoot&quot;: &quot;.&quot;,
-  &quot;assetFolders&quot;: [&quot;assets&quot;, &quot;models&quot;],
-  &quot;scenes&quot;: [&quot;level.gltf&quot;]
+  &quot;assetFolders&quot;: [&quot;assets&quot;, &quot;scenes&quot;],
+  &quot;scenes&quot;: [&quot;scenes/level.gltf&quot;],
+  &quot;scenesFolder&quot;: &quot;scenes&quot;
 }
 </code></pre>
-<p>Use <strong>Project &gt; Asset folders...</strong> to change the asset root, the folders and the registered scenes. The root can be any folder that contains the open scene, for example a <code>Project/</code> folder above <code>Scenes/</code> and <code>Models/</code>. Moving the root moves the config file and reloads the scene.</p>
+<p>Use <strong>Project &gt; Asset folders...</strong> to change the asset root, the folders, the scenes folder and the registered scenes. The root can be any folder that contains the open scene, for example a <code>Project/</code> folder above <code>Scenes/</code> and <code>Models/</code>. Moving the root moves the config file and reloads the scene.</p>
 <p>Paths must stay inside the project, and symbolic links are left out of the browser. A project without a config uses the scene's folder as its root.</p>
 
         

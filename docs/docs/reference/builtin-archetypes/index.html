@@ -326,9 +326,10 @@
 <tr><td><code>collider_sphere</code></td><td>no</td><td><code>radius</code> (0.5)</td></tr>
 <tr><td><code>trigger</code></td><td>no</td><td><code>size</code> (1, 1, 1)</td></tr>
 <tr><td><code>no_volume</code></td><td>yes</td><td>none</td></tr>
-<tr><td><code>point_light</code></td><td>yes</td><td><code>color</code> (white), <code>intensity</code> (1000), <code>range</code> (10), <code>shadows</code> (false)</td></tr>
+<tr><td><code>room</code></td><td>yes</td><td><code>walls</code> (""), <code>floor</code> (""), <code>ceiling</code> (""), <code>trim</code> (""), <code>trim_height</code> (0.0)</td></tr>
+<tr><td><code>point_light</code></td><td>yes</td><td><code>color</code> (white), <code>intensity</code> (1000), <code>range</code> (10), <code>shadows</code> (false), <code>baked</code> (true)</td></tr>
 <tr><td><code>dir_light</code></td><td>yes</td><td><code>color</code> (white), <code>intensity</code> (1), <code>shadows</code> (false)</td></tr>
-<tr><td><code>spot_light</code></td><td>yes</td><td><code>color</code> (white), <code>intensity</code> (1000), <code>range</code> (10), <code>inner_angle</code> (25), <code>outer_angle</code> (35), <code>shadows</code> (false)</td></tr>
+<tr><td><code>spot_light</code></td><td>yes</td><td><code>color</code> (white), <code>intensity</code> (1000), <code>range</code> (10), <code>inner_angle</code> (25), <code>outer_angle</code> (35), <code>shadows</code> (false), <code>baked</code> (true)</td></tr>
 <tr><td><code>player_start</code></td><td>yes</td><td><code>run_speed</code> (6), <code>jump_height</code> (1.5), <code>gravity</code> (25), <code>radius</code> (0.35), <code>height</code> (1.8)</td></tr>
 <tr><td><code>snap_distance</code></td><td>yes</td><td><code>distance</code> (0.5)</td></tr>
 </tbody></table>
@@ -336,6 +337,8 @@
 <ul>
 <li><code>model_ref</code> draws a glTF model in place of the object. <code>prefab_ref</code> draws a whole other scene file, and prefabs that contain themselves are rejected.</li>
 <li>Missing models and textures are shown as a visible placeholder.</li>
+<li><code>room</code> gives surfaces from <code>surfaces.json</code> to the greybox faces that look into it. <code>walls</code>, <code>floor</code>, <code>ceiling</code> and <code>trim</code> are surface parameters, picked from a list in the Inspector; <code>trim_height</code> is the height of the trim band along the top of the walls, in metres. Its volume is a box greybox on the same object, usually with <code>no_volume</code>. See <a href="../project-files/#surfaces">Project files</a>.</li>
+<li><code>baked</code> on <code>point_light</code> and <code>spot_light</code> marks a static lamp whose light goes into the lightmap. Turn it off for lamps that move, flicker or switch on and off; scenes saved before this parameter open with it on.</li>
 <li><code>collider_box</code> and <code>trigger</code> are sized in the object's local space and follow its transform.</li>
 <li><code>no_volume</code> hides the object's greybox in the viewport and makes it not solid in a playtest. Unlike a trigger it reports nothing. Turn on <strong>View &gt; Render No Volume</strong> to see such greyboxes as wireframes and click them; a selected one is always outlined.</li>
 </ul>
