@@ -40,7 +40,8 @@ public final class BuiltinArchetypes {
         new ArchetypeDefinition(MODEL_REF)
             .withDisplayName("Model Reference")
             .withSingle()
-            .withParam("path", ParamType.REL_PATH),
+            .withParam("path",     ParamType.REL_PATH)
+            .withParam("lightmap", ParamType.BOOL, false),
 
         new ArchetypeDefinition(COLLIDER_BOX)
             .withDisplayName("Box Collider")

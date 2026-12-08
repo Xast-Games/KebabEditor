@@ -12,7 +12,7 @@ top = false
 
 | Id | Single | Parameters (default) |
 |---|---|---|
-| `model_ref` | yes | `path` |
+| `model_ref` | yes | `path`, `lightmap` (false) |
 | `prefab_ref` | yes | `path` |
 | `collider_box` | no | `size` (1, 1, 1) |
 | `collider_sphere` | no | `radius` (0.5) |
@@ -30,6 +30,7 @@ top = false
 - `model_ref` draws a glTF model in place of the object. `prefab_ref` draws a whole other scene file, and prefabs that contain themselves are rejected.
 - Missing models and textures are shown as a visible placeholder.
 - `room` gives surfaces from `surfaces.json` to the greybox faces that look into it. `walls`, `floor`, `ceiling` and `trim` are surface parameters, picked from a list in the Inspector; `trim_height` is the height of the trim band along the top of the walls, in metres. Its volume is a box greybox on the same object, usually with `no_volume`. See [Project files](../project-files/#surfaces).
+- `lightmap` on `model_ref` gives the model its own lightmap: the engine unwraps it when the model loads and bakes it with the rooms. Turn it on only for large static geometry. Scenes saved before this parameter open with it off.
 - `baked` on `point_light` and `spot_light` marks a static lamp whose light goes into the lightmap. Turn it off for lamps that move, flicker or switch on and off; scenes saved before this parameter open with it on.
 - `collider_box` and `trigger` are sized in the object's local space and follow its transform.
 - `no_volume` hides the object's greybox in the viewport and makes it not solid in a playtest. Unlike a trigger it reports nothing. Turn on **View > Render No Volume** to see such greyboxes as wireframes and click them; a selected one is always outlined.
