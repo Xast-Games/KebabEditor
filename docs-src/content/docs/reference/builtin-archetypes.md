@@ -19,9 +19,9 @@ top = false
 | `trigger` | no | `size` (1, 1, 1) |
 | `no_volume` | yes | none |
 | `room` | yes | `walls` (""), `floor` (""), `ceiling` (""), `trim` (""), `trim_height` (0.0) |
-| `point_light` | yes | `color` (white), `intensity` (1000), `range` (10), `shadows` (false) |
+| `point_light` | yes | `color` (white), `intensity` (1000), `range` (10), `shadows` (false), `baked` (true) |
 | `dir_light` | yes | `color` (white), `intensity` (1), `shadows` (false) |
-| `spot_light` | yes | `color` (white), `intensity` (1000), `range` (10), `inner_angle` (25), `outer_angle` (35), `shadows` (false) |
+| `spot_light` | yes | `color` (white), `intensity` (1000), `range` (10), `inner_angle` (25), `outer_angle` (35), `shadows` (false), `baked` (true) |
 | `player_start` | yes | `run_speed` (6), `jump_height` (1.5), `gravity` (25), `radius` (0.35), `height` (1.8) |
 | `snap_distance` | yes | `distance` (0.5) |
 
@@ -30,5 +30,6 @@ top = false
 - `model_ref` draws a glTF model in place of the object. `prefab_ref` draws a whole other scene file, and prefabs that contain themselves are rejected.
 - Missing models and textures are shown as a visible placeholder.
 - `room` gives surfaces from `surfaces.json` to the greybox faces that look into it. `walls`, `floor`, `ceiling` and `trim` are surface parameters, picked from a list in the Inspector; `trim_height` is the height of the trim band along the top of the walls, in metres. Its volume is a box greybox on the same object, usually with `no_volume`. See [Project files](../project-files/#surfaces).
+- `baked` on `point_light` and `spot_light` marks a static lamp whose light goes into the lightmap. Turn it off for lamps that move, flicker or switch on and off; scenes saved before this parameter open with it on.
 - `collider_box` and `trigger` are sized in the object's local space and follow its transform.
 - `no_volume` hides the object's greybox in the viewport and makes it not solid in a playtest. Unlike a trigger it reports nothing. Turn on **View > Render No Volume** to see such greyboxes as wireframes and click them; a selected one is always outlined.

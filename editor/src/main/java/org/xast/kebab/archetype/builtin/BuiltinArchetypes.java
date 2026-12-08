@@ -79,7 +79,8 @@ public final class BuiltinArchetypes {
             .withParam("color",     ParamType.COLOR, Color.WHITE)
             .withParam("intensity", ParamType.FLOAT, 1000.0f)
             .withParam("range",     ParamType.FLOAT, 10.0f)
-            .withParam("shadows",   ParamType.BOOL,  false),
+            .withParam("shadows",   ParamType.BOOL,  false)
+            .withParam("baked",     ParamType.BOOL,  true),
 
         new ArchetypeDefinition(DIR_LIGHT)
             .withDisplayName("Directional Light")
@@ -98,7 +99,8 @@ public final class BuiltinArchetypes {
             .withParam("range",       ParamType.FLOAT, 10.0f)
             .withParam("inner_angle", ParamType.FLOAT, 25.0f)
             .withParam("outer_angle", ParamType.FLOAT, 35.0f)
-            .withParam("shadows",     ParamType.BOOL,  false),
+            .withParam("shadows",     ParamType.BOOL,  false)
+            .withParam("baked",       ParamType.BOOL,  true),
 
         // Where a playtest begins, and the metrics of the actor it spawns
         new ArchetypeDefinition(PLAYER_START)
