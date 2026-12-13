@@ -248,7 +248,7 @@ public class EditorView extends GLJPanel implements GLEventListener, GizmoIntera
     public Maybe<BehaviorContext> behaviorContext() {
         return editor.modelResolver().andThen(models ->
             editor.prefabResolver().andThen(prefabs ->
-                editor.currentSceneFile().map(file -> new BehaviorContext(models, prefabs, file))));
+                editor.currentSceneFile().map(file -> new BehaviorContext(models, prefabs, file, editor.surfaces()))));
     }
 
     /**

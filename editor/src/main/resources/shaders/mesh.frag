@@ -9,6 +9,7 @@ uniform vec4 uColor;
 uniform bool uLit;
 uniform bool uWorldGrid;
 uniform bool uTextured;
+uniform bool uCutout;
 uniform sampler2D uTexture;
 uniform vec2 uTile;
 uniform vec3 uLightDir;
@@ -50,6 +51,12 @@ void main() {
             uv = vec2(grid.x / uTile.x, uTile.y > 0.0 ? grid.y / uTile.y : vUv.y);
         }
         base *= texture(uTexture, uv);
+    }
+    if (uCutout) {
+        if (base.a < 0.5) {
+            discard;
+        }
+        base.a = 1.0;
     }
 
     if (!uLit) {

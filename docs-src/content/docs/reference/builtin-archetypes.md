@@ -14,7 +14,7 @@ top = false
 |---|---|---|
 | `model_ref` | yes | `path`, `lightmap` (false) |
 | `prefab_ref` | yes | `path` |
-| `decal` | yes | `texture`, `width` (1), `height` (1) |
+| `decal` | yes | `surface` (""), `width` (1), `height` (1), `blend` (false) |
 | `collider_box` | no | `size` (1, 1, 1) |
 | `collider_sphere` | no | `radius` (0.5) |
 | `trigger` | no | `size` (1, 1, 1) |
@@ -31,7 +31,8 @@ top = false
 - `model_ref` draws a glTF model in place of the object. `prefab_ref` draws a whole other scene file, and prefabs that contain themselves are rejected.
 - Missing models and textures are shown as a visible placeholder.
 - `room` gives surfaces from `surfaces.json` to the greybox faces that look into it. `walls`, `floor`, `ceiling` and `trim` are surface parameters, picked from a list in the Inspector; `trim_height` is the height of the trim band along the top of the walls, in metres. Its volume is a box greybox on the same object, usually with `no_volume`. See [Project files](../project-files/#surfaces).
-- `decal` draws a picture such as a poster, a rug or a stain. The picture faces the node's local +Z and is `width` by `height` metres. In the engine it clings to the greybox face it looks out of when its centre is within 10 cm of that face, and takes that face's baked light. Elsewhere it hangs where it is placed. Transparent pixels of the texture are cut out. A decal takes the light of the face under its centre, so keep it from spanning two greyboxes.
+- `decal` draws a surface from `surfaces.json`, such as a poster, a rug or a stain, stretched once over a `width` by `height` metre rectangle; its normal, roughness and occlusion maps are used too, and its tile is ignored. The picture faces the node's local +Z. In the engine it clings to the greybox face it looks out of when its centre is within 10 cm of that face, and takes that face's baked light. Elsewhere it hangs where it is placed. A decal takes the light of the face under its centre, so keep it from spanning two greyboxes.
+- By default a decal cuts out the pixels whose colour map alpha is below one half. With `blend` on it mixes with what is behind by that alpha instead, which suits soft stains and dirt; a blended decal casts no shadow.
 - `lightmap` on `model_ref` gives the model its own lightmap: the engine unwraps it when the model loads and bakes it with the rooms. Turn it on only for large static geometry. Scenes saved before this parameter open with it off.
 - `baked` on `point_light` and `spot_light` marks a static lamp whose light goes into the lightmap. Turn it off for lamps that move, flicker or switch on and off; scenes saved before this parameter open with it on.
 - `collider_box` and `trigger` are sized in the object's local space and follow its transform.

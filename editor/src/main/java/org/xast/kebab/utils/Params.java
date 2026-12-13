@@ -34,6 +34,14 @@ public final class Params {
         }
     }
 
+    public static Maybe<Boolean> flag(ArchetypeInstance archetype, String name) {
+        try {
+            return archetype.get(name) instanceof Boolean value ? Maybe.some(value) : Maybe.none();
+        } catch (UnknownParamException e) {
+            return Maybe.none();
+        }
+    }
+
     public static Maybe<String> text(ArchetypeInstance archetype, String name) {
         try {
             return archetype.get(name) instanceof String value ? Maybe.some(value) : Maybe.none();

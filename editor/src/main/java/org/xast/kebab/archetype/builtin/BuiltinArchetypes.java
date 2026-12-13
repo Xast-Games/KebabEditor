@@ -47,9 +47,10 @@ public final class BuiltinArchetypes {
         new ArchetypeDefinition(DECAL)
             .withDisplayName("Decal")
             .withSingle()
-            .withParam("texture", ParamType.REL_PATH)
-            .withParam("width",   ParamType.FLOAT, 1.0f)
-            .withParam("height",  ParamType.FLOAT, 1.0f),
+            .withParam("surface", ParamType.SURFACE, "")
+            .withParam("width",   ParamType.FLOAT,   1.0f)
+            .withParam("height",  ParamType.FLOAT,   1.0f)
+            .withParam("blend",   ParamType.BOOL,    false),
 
         new ArchetypeDefinition(COLLIDER_BOX)
             .withDisplayName("Box Collider")

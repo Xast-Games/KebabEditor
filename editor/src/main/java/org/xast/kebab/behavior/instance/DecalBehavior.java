@@ -1,8 +1,6 @@
 package org.xast.kebab.behavior.instance;
 
 import java.awt.Color;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,9 +26,10 @@ import org.xast.kebab.utils.Params;
 
 public class DecalBehavior implements ArchetypeBehavior {
 
-    private static final String TEXTURE = "texture";
+    private static final String SURFACE = "surface";
     private static final String WIDTH = "width";
     private static final String HEIGHT = "height";
+    private static final String BLEND = "blend";
     private static final float LIFT = 0.003f;
     private static final float THICKNESS = 0.01f;
 
@@ -44,7 +43,7 @@ public class DecalBehavior implements ArchetypeBehavior {
             .map(size -> List.of(new Drawable(
                 Meshes.QUAD,
                 matrix(node, size),
-                new Material(Color.WHITE, texture(archetype, context), AlphaMode.BLEND, true),
+                new Material(Color.WHITE, texture(archetype, context), alpha(archetype), true),
                 DrawMode.SOLID
             )))
             .unwrapOr(List.of());
@@ -97,15 +96,18 @@ public class DecalBehavior implements ArchetypeBehavior {
     }
 
     private static TextureSlot texture(ArchetypeInstance archetype, BehaviorContext context) {
-        String reference = Params.text(archetype, TEXTURE).unwrapOr("");
-        if (reference.isBlank()) {
-            return new TextureSlot.Missing("no texture");
+        String id = Params.text(archetype, SURFACE).unwrapOr("");
+        if (id.isBlank()) {
+            return new TextureSlot.Missing("no surface");
         }
-        Path file = context.scene().getParent().resolve(reference).normalize();
-        if (!Files.isRegularFile(file)) {
-            return new TextureSlot.Missing("texture not found: " + reference);
-        }
-        return new TextureSlot.Ref(new TextureRef(file));
+        return context.surfaces()
+            .get(id)
+            .<TextureSlot>map(surface -> new TextureSlot.Ref(new TextureRef(surface.color())))
+            .unwrapOr(new TextureSlot.Missing("unknown surface `" + id + "`"));
+    }
+
+    private static AlphaMode alpha(ArchetypeInstance archetype) {
+        return Params.flag(archetype, BLEND).unwrapOr(false) ? AlphaMode.BLEND : AlphaMode.CUTOUT;
     }
 
     private static Mat4 matrix(SceneNode node, Vec3 size) {
