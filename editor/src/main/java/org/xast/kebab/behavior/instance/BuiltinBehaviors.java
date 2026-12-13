@@ -13,6 +13,7 @@ public final class BuiltinBehaviors {
     private static final Map<String, ArchetypeBehavior> ALL = Map.ofEntries(
         entry(BuiltinArchetypes.PREFAB_REF,       new PrefabRefBehavior()),
         entry(BuiltinArchetypes.MODEL_REF,        new ModelRefBehavior()),
+        entry(BuiltinArchetypes.DECAL,            new DecalBehavior()),
         entry(BuiltinArchetypes.COLLIDER_BOX,     new ColliderBoxBehavior()),
         entry(BuiltinArchetypes.COLLIDER_SPHERE,  new ColliderSphereBehavior()),
         entry(BuiltinArchetypes.TRIGGER,          new TriggerBehavior()),

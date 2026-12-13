@@ -17,6 +17,7 @@ public final class BuiltinArchetypes {
 
     public static final String PREFAB_REF = "prefab_ref";
     public static final String MODEL_REF = "model_ref";
+    public static final String DECAL = "decal";
     public static final String COLLIDER_BOX = "collider_box";
     public static final String COLLIDER_SPHERE = "collider_sphere";
     public static final String TRIGGER = "trigger";
@@ -42,6 +43,13 @@ public final class BuiltinArchetypes {
             .withSingle()
             .withParam("path",     ParamType.REL_PATH)
             .withParam("lightmap", ParamType.BOOL, false),
+
+        new ArchetypeDefinition(DECAL)
+            .withDisplayName("Decal")
+            .withSingle()
+            .withParam("texture", ParamType.REL_PATH)
+            .withParam("width",   ParamType.FLOAT, 1.0f)
+            .withParam("height",  ParamType.FLOAT, 1.0f),
 
         new ArchetypeDefinition(COLLIDER_BOX)
             .withDisplayName("Box Collider")
