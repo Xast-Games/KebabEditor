@@ -95,7 +95,9 @@ The project's surfaces, next to `kebab-project.json` and shared by all scenes. E
       "color": "assets/surfaces/plaster_old/color.jpg",
       "normal": "assets/surfaces/plaster_old/normal.jpg",
       "roughness": "assets/surfaces/plaster_old/roughness.jpg",
-      "occlusion": "assets/surfaces/plaster_old/occlusion.jpg"
+      "occlusion": "assets/surfaces/plaster_old/occlusion.jpg",
+      "height": "assets/surfaces/plaster_old/height.jpg",
+      "depth": 0.02
     }
   ]
 }
@@ -108,6 +110,8 @@ The project's surfaces, next to `kebab-project.json` and shared by all scenes. E
 | `tile` | Metres covered by one repeat of the textures, across and up the face |
 | `color` | Base colour texture. Required |
 | `normal`, `roughness`, `occlusion` | Optional. Missing ones use flat, neutral values |
+| `height` | Optional. A greyscale relief map, white is high. The engine shifts the textures with it (parallax occlusion mapping), so bricks and tiles look sunk in when seen at an angle |
+| `depth` | How deep the relief goes, in metres, from white to black. Defaults to `0.02`. Used only with `height` |
 
 Texture paths are relative to `assetRoot`.
 

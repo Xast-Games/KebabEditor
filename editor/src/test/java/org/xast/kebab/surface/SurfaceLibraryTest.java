@@ -147,6 +147,40 @@ class SurfaceLibraryTest {
     }
 
     @Test
+    void reliefIsSavedAndReadBack() throws Exception {
+        Surface brick = new Surface("brick", "Brick", 1f, 1f, root.resolve("brick.jpg"), Maybe.none(), Maybe.none(), Maybe.none(), Maybe.some(root.resolve("brick_h.jpg")), 0.04f);
+
+        JsonNode saved = SurfaceLibrary.adding(MissingNode.getInstance(), brick, root);
+        Surface read = SurfaceLibrary.parse(saved, root).get("brick").unwrap();
+
+        assertEquals("brick_h.jpg", saved.path("surfaces").get(0).path("height").asText());
+        assertEquals(Maybe.some(root.resolve("brick_h.jpg").toAbsolutePath().normalize()), read.height());
+        assertEquals(0.04f, read.depth());
+    }
+
+    @Test
+    void surfacesWithoutDepthUseTheDefault() throws Exception {
+        SurfaceLibrary library = SurfaceLibrary.parse(MAPPER.readTree("""
+            { "surfaces": [ { "id": "brick", "tile": [1, 1], "color": "brick.jpg", "height": "brick_h.jpg" } ] }
+            """), root);
+
+        assertEquals(Surface.DEFAULT_DEPTH, library.get("brick").unwrap().depth());
+    }
+
+    @Test
+    void anEditedSurfaceWithoutHeightDropsItsRelief() throws Exception {
+        JsonNode file = MAPPER.readTree("""
+            { "surfaces": [ { "id": "brick", "tile": [1, 1], "color": "brick.jpg", "height": "brick_h.jpg", "depth": 0.1 } ] }
+            """);
+        Surface brick = new Surface("brick", "Brick", 1f, 1f, root.resolve("brick.jpg"), Maybe.none(), Maybe.none(), Maybe.none());
+
+        JsonNode edited = SurfaceLibrary.replacing(file, brick, root).path("surfaces").get(0);
+
+        assertTrue(edited.path("height").isMissingNode());
+        assertTrue(edited.path("depth").isMissingNode());
+    }
+
+    @Test
     void aRemovedSurfaceLeavesTheOthers() throws Exception {
         JsonNode file = MAPPER.readTree("""
             { "surfaces": [

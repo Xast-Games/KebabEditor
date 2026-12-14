@@ -59,6 +59,8 @@ public class SurfaceDialog extends JDialog {
     private final JTextField normalField = new JTextField(24);
     private final JTextField roughnessField = new JTextField(24);
     private final JTextField occlusionField = new JTextField(24);
+    private final JTextField heightField = new JTextField(24);
+    private final NumberSpinner depth = new NumberSpinner(Surface.DEFAULT_DEPTH, 0, 0.5, 0.005);
     private final JButton confirmButton;
     private final ValidationGroup validation = new ValidationGroup();
     private Path lastFolder;
@@ -109,6 +111,7 @@ public class SurfaceDialog extends JDialog {
         validation.add(normalField, this::checkOptionalMap);
         validation.add(roughnessField, this::checkOptionalMap);
         validation.add(occlusionField, this::checkOptionalMap);
+        validation.add(heightField, this::checkOptionalMap);
         validation.addListener(() -> confirmButton.setEnabled(validation.isValid()));
         confirmButton.setEnabled(validation.isValid());
 
@@ -128,6 +131,8 @@ public class SurfaceDialog extends JDialog {
         normalField.setText(surface.normal().mapOr("", this::relative));
         roughnessField.setText(surface.roughness().mapOr("", this::relative));
         occlusionField.setText(surface.occlusion().mapOr("", this::relative));
+        heightField.setText(surface.height().mapOr("", this::relative));
+        depth.setNumber(surface.depth());
         lastFolder = surface.color().getParent();
     }
 
@@ -156,6 +161,8 @@ public class SurfaceDialog extends JDialog {
             labeledRow("Normal (OpenGL)",           mapRow(normalField, false)),
             labeledRow("Roughness",                 mapRow(roughnessField, false)),
             labeledRow("Ambient occlusion",         mapRow(occlusionField, false)),
+            labeledRow("Height (white is high)",    mapRow(heightField, false)),
+            labeledRow("Relief depth, metres",      depth),
             HintText.of("Textures must be inside the asset root, " + root + ". Only the color map is required.")
         };
         for (int i = 0; i < rows.length; i++) {
@@ -224,6 +231,7 @@ public class SurfaceDialog extends JDialog {
         try {
             tileWidth.commitText();
             tileHeight.commitText();
+            depth.commitText();
             String id = idField.getText().strip();
             String name = nameField.getText().strip();
             saver.save(new Surface(
@@ -234,7 +242,9 @@ public class SurfaceDialog extends JDialog {
                 map(colorField).unwrap(),
                 map(normalField),
                 map(roughnessField),
-                map(occlusionField)
+                map(occlusionField),
+                map(heightField),
+                depth.floatValue()
             ));
             close();
         } catch (IOException e) {

@@ -77,7 +77,7 @@ public final class SurfaceLibrary {
             throw new IOException("There is no surface `" + surface.id() + "` in " + FILE);
         }
         ObjectNode entry = list.get(index) instanceof ObjectNode object ? object : JsonNodeFactory.instance.objectNode();
-        entry.remove(List.of("normal", "roughness", "occlusion"));
+        entry.remove(List.of("normal", "roughness", "occlusion", "height", "depth"));
         fill(entry, surface, assetRoot);
         list.set(index, entry);
         return root;
@@ -136,6 +136,10 @@ public final class SurfaceLibrary {
         if (surface.occlusion().isSome()) {
             entry.put("occlusion", relative(assetRoot, surface.occlusion().unwrap()));
         }
+        if (surface.height().isSome()) {
+            entry.put("height", relative(assetRoot, surface.height().unwrap()));
+            entry.put("depth", surface.depth());
+        }
     }
 
     public static String relative(Path assetRoot, Path file) throws IOException {
@@ -185,8 +189,21 @@ public final class SurfaceLibrary {
             ProjectAssets.resolveInside(assetRoot, entry.path("color").textValue()),
             optional(entry, "normal", assetRoot),
             optional(entry, "roughness", assetRoot),
-            optional(entry, "occlusion", assetRoot)
+            optional(entry, "occlusion", assetRoot),
+            optional(entry, "height", assetRoot),
+            depth(entry)
         );
+    }
+
+    private static float depth(JsonNode entry) throws IOException {
+        JsonNode value = entry.path("depth");
+        if (value.isMissingNode() || value.isNull()) {
+            return Surface.DEFAULT_DEPTH;
+        }
+        if (!value.isNumber()) {
+            throw new IOException("`depth` must be a number");
+        }
+        return Math.max(value.floatValue(), 0f);
     }
 
     private static Maybe<Path> optional(JsonNode entry, String key, Path assetRoot) throws IOException {
