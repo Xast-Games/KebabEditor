@@ -29,6 +29,7 @@ top = false
 ## Notes
 
 - `model_ref` draws a glTF model in place of the object. `prefab_ref` draws a whole other scene file, and prefabs that contain themselves are rejected.
+- A `prefab_ref` object may carry your own archetypes, which is where the settings of one placed copy go, such as the key of one door; the prefab's own objects are the same in every copy. Built-in archetypes and a greybox on that object are reported as problems.
 - Missing models and textures are shown as a visible placeholder.
 - `room` gives surfaces from `surfaces.json` to the greybox faces that look into it. `walls`, `floor`, `ceiling` and `trim` are surface parameters, picked from a list in the Inspector; `trim_height` is the height of the trim band along the top of the walls, in metres. Its volume is a box greybox on the same object, usually with `no_volume`. See [Project files](../project-files/#surfaces).
 - `decal` draws a surface from `surfaces.json`, such as a poster, a rug or a stain, stretched once over a `width` by `height` metre rectangle; its normal, roughness and occlusion maps are used too, and its tile is ignored. The picture faces the node's local +Z. In the engine it clings to the greybox face it looks out of when its centre is within 10 cm of that face, and takes that face's baked light. Elsewhere it hangs where it is placed. A decal takes the light of the face under its centre, so keep it from spanning two greyboxes.

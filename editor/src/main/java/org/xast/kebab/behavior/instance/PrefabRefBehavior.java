@@ -3,6 +3,7 @@ package org.xast.kebab.behavior.instance;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.xast.kebab.archetype.builtin.BuiltinArchetypes;
 import org.xast.kebab.archetype.instance.ArchetypeInstance;
 import org.xast.kebab.archetype.instance.NodeArchetype;
 import org.xast.kebab.behavior.ArchetypeBehavior;
@@ -15,6 +16,7 @@ import org.xast.kebab.math.Mat4;
 import org.xast.kebab.math.Vec3;
 import org.xast.kebab.model.GizmoShape;
 import org.xast.kebab.playtest.physics.PhysicsVolume;
+import org.xast.kebab.scene.model.Greybox;
 import org.xast.kebab.scene.model.SceneNode;
 import org.xast.kebab.scene.resolve.PrefabResult.BrokenPrefab;
 import org.xast.kebab.scene.resolve.PrefabResult.LoadedPrefab;
@@ -91,8 +93,16 @@ public class PrefabRefBehavior implements ArchetypeBehavior {
     ) {
         List<BehaviorProblem> problems = new ArrayList<>();
 
-        if (node.getArchetypes().size() > 1) {
-            problems.add(problem("prefab_ref: a prefab reference should be the only archetype on its node"));
+        List<String> builtins = node.getArchetypes().stream()
+            .map(NodeArchetype::archetypeId)
+            .filter(id -> !id.equals(BuiltinArchetypes.PREFAB_REF))
+            .filter(id -> BuiltinArchetypes.find(id).isSome())
+            .toList();
+        if (!builtins.isEmpty()) {
+            problems.add(problem("prefab_ref: built-in archetypes cannot share a node with a prefab reference: " + String.join(", ", builtins)));
+        }
+        if (Greybox.of(node).isSome()) {
+            problems.add(problem("prefab_ref: a greybox cannot share a node with a prefab reference"));
         }
 
         if (target(archetype, context) instanceof Target.Blocked blocked) {
