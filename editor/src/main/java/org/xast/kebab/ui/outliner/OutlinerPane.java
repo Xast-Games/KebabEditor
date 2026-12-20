@@ -38,6 +38,7 @@ import javax.swing.tree.TreeSelectionModel;
 
 import org.xast.kebab.editor.Editor;
 import org.xast.kebab.scene.model.SceneNode;
+import org.xast.kebab.ui.NodeIcons;
 import org.xast.kebab.ui.SceneNavigator;
 import org.xast.kebab.utils.Fonts;
 import org.xast.kebab.utils.Maybe;
@@ -51,6 +52,7 @@ import org.xast.kebab.utils.Maybe;
 public final class OutlinerPane extends JPanel implements AutoCloseable {
 
     private static final String UNNAMED = "(unnamed)";
+    private static final int ICON_SIZE = 16;
 
     // What the tree shows; edits that change none of it, like a gizmo drag, keep the tree as it is
     private record Row(SceneNode node, String name, int depth) {
@@ -95,6 +97,8 @@ public final class OutlinerPane extends JPanel implements AutoCloseable {
         tree.setRootVisible(false);
         tree.setShowsRootHandles(true);
         tree.setFont(Fonts.ui());
+        tree.setRowHeight(28);
+        tree.putClientProperty("FlatLaf.style", "selectionArc: 8; selectionInsets: 0,0,0,4");
         tree.setCellRenderer(new Renderer());
         tree.getSelectionModel().setSelectionMode(TreeSelectionModel.DISCONTIGUOUS_TREE_SELECTION);
         tree.setDragEnabled(true);
@@ -487,7 +491,8 @@ public final class OutlinerPane extends JPanel implements AutoCloseable {
             super.getTreeCellRendererComponent(tree, name, selected, expanded, leaf, row, focus);
             Font font = Fonts.ui();
             setFont(user instanceof String ? font.deriveFont(Font.BOLD) : font);
-            setIcon(null);
+            setIcon(user instanceof SceneNode node ? NodeIcons.of(node, ICON_SIZE) : null);
+            setIconTextGap(8);
             return this;
         }
     }

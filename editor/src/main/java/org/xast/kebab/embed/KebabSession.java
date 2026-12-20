@@ -100,7 +100,6 @@ public final class KebabSession implements AutoCloseable {
 
         navigator = new SceneNavigator(component, editor, host::openScene);
         outliner = new OutlinerPane(editor, nodes -> view.ifSome(viewport -> viewport.frame(nodes)), navigator);
-        outliner.showSceneRoot();
 
         view.ifSome(viewport -> viewport.addNodeActivatedListener(this::editObject));
 

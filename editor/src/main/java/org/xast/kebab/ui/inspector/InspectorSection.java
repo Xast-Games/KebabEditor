@@ -1,6 +1,7 @@
 package org.xast.kebab.ui.inspector;
 
 import java.awt.BorderLayout;
+import java.awt.Font;
 
 import javax.swing.BorderFactory;
 import javax.swing.Icon;
@@ -27,7 +28,10 @@ class InspectorSection extends JPanel {
 
         heading = new JToggleButton(title, UIManager.getIcon("Tree.expandedIcon"), true);
         heading.setHorizontalAlignment(SwingConstants.LEADING);
-        heading.setFont(Fonts.ui());
+        heading.setFont(Fonts.ui().deriveFont(Font.BOLD));
+        heading.setIconTextGap(6);
+        heading.setContentAreaFilled(false);
+        heading.setBorderPainted(false);
         heading.addActionListener(e -> toggle());
 
         JPanel header = new JPanel(new BorderLayout(4, 0));

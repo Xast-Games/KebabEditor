@@ -1,24 +1,19 @@
 package org.xast.kebab.ui.inspector;
 
 import java.awt.BorderLayout;
-import java.awt.Image;
-import java.io.File;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.Icon;
-import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
 
-import org.xast.kebab.archetype.ArchetypeIcon;
 import org.xast.kebab.archetype.ParamSpec;
 import org.xast.kebab.archetype.ParamType;
 import org.xast.kebab.archetype.error.UnknownParamException;
@@ -28,11 +23,10 @@ import org.xast.kebab.archetype.instance.UnresolvedArchetype;
 import org.xast.kebab.editor.Editor;
 import org.xast.kebab.math.Vec3;
 import org.xast.kebab.scene.model.SceneNode;
+import org.xast.kebab.ui.NodeIcons;
 import org.xast.kebab.ui.archetype.ParamValueEditor;
 import org.xast.kebab.ui.validation.ValidationGroup;
 import org.xast.kebab.utils.Fonts;
-
-import com.formdev.flatlaf.extras.FlatSVGIcon;
 
 final class ArchetypeSection extends InspectorSection {
 
@@ -203,34 +197,6 @@ final class ArchetypeSection extends InspectorSection {
     }
 
     private static Icon icon(NodeArchetype archetype) {
-        if (!(archetype instanceof ArchetypeInstance instance)) {
-            return null;
-        }
-        return instance.getDefinition()
-            .getIcon()
-            .map(ArchetypeSection::icon)
-            .unwrapOr(null);
-    }
-
-    private static Icon icon(ArchetypeIcon icon) {
-        return switch (icon) {
-            case ArchetypeIcon.Bundled bundled -> new FlatSVGIcon(bundled.resource(), ICON_SIZE, ICON_SIZE);
-            case ArchetypeIcon.Loaded loaded -> scaled(loaded);
-            case ArchetypeIcon.Handle handle -> handleIcon(handle);
-        };
-    }
-
-    private static Icon handleIcon(ArchetypeIcon.Handle handle) {
-        if (handle.path().toLowerCase(Locale.ROOT).endsWith(".svg")) {
-            return new FlatSVGIcon(new File(handle.path())).derive(ICON_SIZE, ICON_SIZE);
-        }
-        return handle.loaded()
-            .map(ArchetypeSection::scaled)
-            .unwrapOr(null);
-    }
-
-    private static Icon scaled(ArchetypeIcon.Loaded loaded) {
-        Image image = loaded.icon().getScaledInstance(ICON_SIZE, ICON_SIZE, Image.SCALE_SMOOTH);
-        return new ImageIcon(image);
+        return NodeIcons.of(archetype, ICON_SIZE);
     }
 }
