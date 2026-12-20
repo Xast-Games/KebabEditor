@@ -6,6 +6,7 @@ import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.Window;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
@@ -37,7 +38,16 @@ import org.xast.kebab.utils.Maybe;
 /** Creates an empty scene in the open project, registers it and opens it. */
 public class NewSceneDialog extends JDialog {
 
+    /** Makes the scene file and shows it. */
+    @FunctionalInterface
+    public interface Creator {
+
+        void create(String folder, String name) throws SceneException, IOException;
+    }
+
     private final Editor editor;
+    private final boolean replacesScene;
+    private final Creator creator;
     private final Path root;
     private final JTextField folderField;
     private final JTextField nameField = new JTextField(24);
@@ -45,8 +55,15 @@ public class NewSceneDialog extends JDialog {
     private final ValidationGroup validation = new ValidationGroup();
 
     public NewSceneDialog(JFrame owner, Editor editor) {
-        super(owner, "New scene", true);
+        this(owner, editor, true, editor::createScene);
+    }
+
+    /** @param replacesScene whether the new scene takes the open one's place, so unsaved edits are asked about first */
+    public NewSceneDialog(Window owner, Editor editor, boolean replacesScene, Creator creator) {
+        super(owner, "New scene", ModalityType.APPLICATION_MODAL);
         this.editor = editor;
+        this.replacesScene = replacesScene;
+        this.creator = creator;
         ProjectAssets assets = editor.projectAssets().expect("No project is open");
         this.root = assets.root();
         this.folderField = new JTextField(root.relativize(assets.scenesFolder()).toString().replace('\\', '/'), 24);
@@ -65,6 +82,7 @@ public class NewSceneDialog extends JDialog {
         getRootPane().setDefaultButton(createButton);
         DialogKeys.closeOnEscape(this, this::close);
         setMinimumSize(new Dimension(460, 0));
+        pack();
         pack();
         setLocationRelativeTo(owner);
     }
@@ -112,11 +130,11 @@ public class NewSceneDialog extends JDialog {
             return;
         }
         validation.hidePopups();
-        if (!UnsavedChanges.confirm(this, editor, "create a new scene", "create")) {
+        if (replacesScene && !UnsavedChanges.confirm(this, editor, "create a new scene", "create")) {
             return;
         }
         try {
-            editor.createScene(folderField.getText().strip(), nameField.getText().strip());
+            creator.create(folderField.getText().strip(), nameField.getText().strip());
             close();
         } catch (SceneException e) {
             ErrorDialogs.show(this, "Scene error, cannot open the new scene", e);

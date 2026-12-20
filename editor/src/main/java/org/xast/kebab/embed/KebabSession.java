@@ -3,6 +3,7 @@ package org.xast.kebab.embed;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.KeyboardFocusManager;
+import java.awt.Window;
 import java.io.IOException;
 import java.nio.file.Path;
 
@@ -15,21 +16,34 @@ import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import javax.swing.text.JTextComponent;
 
+import org.xast.kebab.archetype.builtin.BuiltinArchetypes;
 import org.xast.kebab.editor.Editor;
 import org.xast.kebab.logging.LogService;
 import org.xast.kebab.math.Vec3;
+import org.xast.kebab.playtest.PathRays;
+import org.xast.kebab.playtest.PathThickness;
 import org.xast.kebab.project.EditorSessions;
 import org.xast.kebab.project.ProjectConfigStore;
 import org.xast.kebab.scene.error.SceneException;
 import org.xast.kebab.scene.error.SceneFormatException;
+import org.xast.kebab.render.GizmoMode;
+import org.xast.kebab.render.GizmoPivot;
+import org.xast.kebab.scene.model.GreyboxShape;
 import org.xast.kebab.scene.model.SceneNode;
 import org.xast.kebab.ui.DeleteSelected;
 import org.xast.kebab.ui.EditorView;
 import org.xast.kebab.ui.SceneNavigator;
+import org.xast.kebab.ui.archetype.ArchetypeManagerDialog;
 import org.xast.kebab.ui.inspector.InspectorPane;
 import org.xast.kebab.ui.navigation.FreeFlightNavigation;
 import org.xast.kebab.ui.object.ObjectDialog;
 import org.xast.kebab.ui.outliner.OutlinerPane;
+import org.xast.kebab.ui.placement.SnapDistanceDialog;
+import org.xast.kebab.ui.playtest.JumpLimitDialog;
+import org.xast.kebab.ui.playtest.PlayerStartDialog;
+import org.xast.kebab.ui.playtest.PlaytestController;
+import org.xast.kebab.ui.project.AssetScopeDialog;
+import org.xast.kebab.ui.project.NewSceneDialog;
 import org.xast.kebab.utils.Maybe;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -52,12 +66,14 @@ public final class KebabSession implements AutoCloseable {
     }
 
     private static final int INSPECTOR_MIN_WIDTH = 240;
+    private static final float LIGHT_HEIGHT = 2f;
     // Gizmo drags change the scene every frame, so the comparison with the saved scene waits for a pause
     private static final int DIRTY_CHECK_MILLIS = 150;
 
     private final Editor editor;
     private final Host host;
     private final Maybe<EditorView> view;
+    private final Maybe<PlaytestController> playtest;
     private final InspectorPane inspector;
     private final OutlinerPane outliner;
     private final SceneNavigator navigator;
@@ -74,6 +90,13 @@ public final class KebabSession implements AutoCloseable {
         inspector = new InspectorPane(editor);
         inspector.setMinimumSize(new Dimension(INSPECTOR_MIN_WIDTH, 0));
         component = viewport();
+        playtest = view.map(viewport -> new PlaytestController(
+            editor,
+            viewport.getPlaytest(),
+            (title, message) -> JOptionPane.showMessageDialog(component, message, title, JOptionPane.ERROR_MESSAGE),
+            (starts, suggested) -> PlayerStartDialog.chooser(window()).choose(starts, suggested),
+            LogService.get()
+        ));
 
         navigator = new SceneNavigator(component, editor, host::openScene);
         outliner = new OutlinerPane(editor, nodes -> view.ifSome(viewport -> viewport.frame(nodes)), navigator);
@@ -196,17 +219,212 @@ public final class KebabSession implements AutoCloseable {
     }
 
     public void togglePlacementRay() {
-        view.ifSome(viewport -> viewport.getPlacement().setActive(!viewport.getPlacement().isActive()));
+        view.ifSome(viewport -> {
+            boolean on = !viewport.getPlacement().isActive();
+            if (!on || isEditable()) {
+                viewport.getPlacement().setActive(on);
+            }
+        });
+    }
+
+    /** Runs the level from a player start, or stops the run. */
+    public void togglePlaytest() {
+        playtest.ifSomeOrElse(
+            PlaytestController::toggle,
+            () -> tell("Run level", "The 3D viewport is unavailable, so the level cannot be run.")
+        );
+    }
+
+    public boolean canPlaytest() {
+        return playtest.isSome();
+    }
+
+    public boolean isPlaytesting() {
+        return playtest.isSomeAnd(PlaytestController::isRunning);
+    }
+
+    public boolean arePathRaysShown() {
+        return pathRays().isSomeAnd(PathRays::isVisible);
+    }
+
+    public void showPathRays(boolean shown) {
+        pathRays().ifSome(rays -> rays.setVisible(shown));
+    }
+
+    /** The path being recorded cannot be cleared. */
+    public boolean canClearPathRays() {
+        return pathRays().isSomeAnd(rays -> !rays.isEmpty()) && !isPlaytesting();
+    }
+
+    public void clearPathRays() {
+        playtest.ifSome(PlaytestController::clearPathRays);
+    }
+
+    public Maybe<PathThickness> pathThickness() {
+        return pathRays().map(PathRays::thickness);
+    }
+
+    public void setPathThickness(PathThickness thickness) {
+        pathRays().ifSome(rays -> rays.setThickness(thickness));
+    }
+
+    public boolean isReachabilityShown() {
+        return playtest.isSomeAnd(controller -> controller.reachability().isEnabled());
+    }
+
+    public void showReachability(boolean shown) {
+        playtest.ifSome(controller -> controller.reachability().setEnabled(shown));
+    }
+
+    /** None counts platforms however many jumps away they are. */
+    public Maybe<Integer> jumpLimit() {
+        return playtest.andThen(controller -> controller.reachability().jumpLimit());
+    }
+
+    public void setJumpLimit(Maybe<Integer> limit) {
+        playtest.ifSome(controller -> controller.reachability().setJumpLimit(limit));
+    }
+
+    public void askJumpLimit() {
+        JumpLimitDialog.ask(component, jumpLimit()).ifSome(limit -> setJumpLimit(Maybe.some(limit)));
+    }
+
+    public void addGreybox(GreyboxShape shape) {
+        editing(() -> editor.spawnGreybox(shape, spawnPoint()));
+    }
+
+    public void addEmpty() {
+        editing(() -> editor.spawnEmpty(spawnPoint()));
+    }
+
+    public void addPlayerStart() {
+        editing(() -> editor.spawnArchetype(BuiltinArchetypes.PLAYER_START, spawnPoint()));
+    }
+
+    public void addPointLight() {
+        addLight(BuiltinArchetypes.POINT_LIGHT);
+    }
+
+    public void addDirectionalLight() {
+        addLight(BuiltinArchetypes.DIR_LIGHT);
+    }
+
+    public void addSpotLight() {
+        addLight(BuiltinArchetypes.SPOT_LIGHT);
+    }
+
+    public void frameSelected() {
+        view.ifSome(EditorView::frameSelection);
+    }
+
+    public Maybe<GizmoMode> gizmoMode() {
+        return view.map(EditorView::getGizmoMode);
+    }
+
+    public void setGizmoMode(GizmoMode mode) {
+        view.ifSome(viewport -> viewport.setGizmoMode(mode));
+    }
+
+    public Maybe<GizmoPivot> gizmoPivot() {
+        return view.map(EditorView::getGizmoPivot);
+    }
+
+    public void setGizmoPivot(GizmoPivot pivot) {
+        view.ifSome(viewport -> viewport.setGizmoPivot(pivot));
+    }
+
+    public boolean isPlacementRayOn() {
+        return view.isSomeAnd(viewport -> viewport.getPlacement().isActive());
+    }
+
+    public Maybe<GreyboxShape> placementShape() {
+        return view.map(viewport -> viewport.getPlacement().getShape());
+    }
+
+    public void setPlacementShape(GreyboxShape shape) {
+        view.ifSome(viewport -> viewport.getPlacement().setShape(shape));
+    }
+
+    public boolean isSnapping() {
+        return editor.isSnapping();
+    }
+
+    public void askSnapDistance() {
+        if (isEditable()) {
+            SnapDistanceDialog.ask(component, editor);
+        }
+    }
+
+    public boolean areIconsShown() {
+        return view.isSomeAnd(EditorView::isShowIcons);
+    }
+
+    public void showIcons(boolean shown) {
+        view.ifSome(viewport -> viewport.setShowIcons(shown));
+    }
+
+    public boolean isNoVolumeRendered() {
+        return view.isSomeAnd(EditorView::isRenderNoVolume);
+    }
+
+    public void renderNoVolume(boolean rendered) {
+        view.ifSome(viewport -> viewport.setRenderNoVolume(rendered));
+    }
+
+    /** Creates a scene in this scene's project and asks the host to open it next to this one. */
+    public void newScene() {
+        new NewSceneDialog(window(), editor, false, (folder, name) -> host.openScene(editor.createSceneFile(folder, name)))
+            .setVisible(true);
+    }
+
+    public void manageArchetypes() {
+        new ArchetypeManagerDialog(window(), editor).setVisible(true);
+    }
+
+    public void editAssetFolders() {
+        new AssetScopeDialog(window(), editor).setVisible(true);
     }
 
     @Override
     public void close() {
+        playtest.ifSome(PlaytestController::stop);
         dirtyCheck.stop();
         editor.removeSceneListener(changed);
         editor.removeProjectListener(changed);
         inspector.close();
         outliner.close();
         view.ifSome(EditorView::close);
+    }
+
+    private Maybe<PathRays> pathRays() {
+        return playtest.map(PlaytestController::pathRays);
+    }
+
+    private Vec3 spawnPoint() {
+        return view.map(EditorView::spawnPoint).unwrapOr(Vec3.zero());
+    }
+
+    private void addLight(String archetypeId) {
+        editing(() -> editor.spawnArchetype(archetypeId, spawnPoint().add(new Vec3(0, LIGHT_HEIGHT, 0))));
+    }
+
+    // A playtest plays the scene as it was when it started, so edits wait until it stops
+    private boolean isEditable() {
+        if (editor.isPlaytesting()) {
+            tell("Playtest running", "The level is being playtested. Stop the playtest (Esc) to edit it.");
+            return false;
+        }
+        return true;
+    }
+
+    private void editing(Runnable action) {
+        if (isEditable()) {
+            action.run();
+        }
+    }
+
+    private Window window() {
+        return SwingUtilities.getWindowAncestor(component);
     }
 
     private void editObject(SceneNode node) {

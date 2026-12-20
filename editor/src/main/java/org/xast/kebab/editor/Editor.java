@@ -189,6 +189,11 @@ public class Editor {
         projectManager.createScene(folder, name);
     }
 
+    /** Like {@link #createScene}, but the open scene stays open; the new one is only written and registered. */
+    public Path createSceneFile(String folder, String name) throws IOException {
+        return projectManager.createSceneFile(folder, name);
+    }
+
     public void closeProject() {
         projectManager.close();
     }

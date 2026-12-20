@@ -51,12 +51,21 @@ public class ProjectManager {
      */
     public void createScene(String folder, String name) throws SceneException, IOException {
         ProjectRepository current = repository.expect("No project is open");
-        SceneScope scope = loader.scopeFor(writer.createScene(current.projectFile(), folder, name));
+        SceneScope scope = loader.scopeFor(createSceneFile(folder, name));
         show(scope);
         // A project without a kebab-project.json gets one for its second scene
         if (!scope.projectFile().equals(current.projectFile())) {
             recentProjects.add(scope.projectFile());
         }
+    }
+
+    /**
+     * Creates an empty scene in the open project and registers it, leaving the open scene as it is.
+     *
+     * @return the new scene file
+     */
+    public Path createSceneFile(String folder, String name) throws IOException {
+        return writer.createScene(repository.expect("No project is open").projectFile(), folder, name);
     }
 
     /**

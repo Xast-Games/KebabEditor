@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Window;
 import java.io.IOException;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -27,8 +28,8 @@ public class ArchetypeManagerDialog extends JDialog {
     private JButton duplicateAsButton;
     private JButton deleteButton;
 
-    public ArchetypeManagerDialog(JFrame owner, Editor editor) {
-        super(owner, "Manage archetypes", true);
+    public ArchetypeManagerDialog(Window owner, Editor editor) {
+        super(owner, "Manage archetypes", ModalityType.APPLICATION_MODAL);
 
         this.editor = editor;
 

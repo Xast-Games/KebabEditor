@@ -5,6 +5,7 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
+import java.awt.Window;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -18,7 +19,6 @@ import javax.swing.DefaultListCellRenderer;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
 import javax.swing.JDialog;
-import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JOptionPane;
@@ -50,8 +50,8 @@ public class AssetScopeDialog extends JDialog {
     // Where File > New scene puts scenes by default
     private Path scenesFolder;
 
-    public AssetScopeDialog(JFrame owner, Editor editor) {
-        super(owner, "Asset folders", true);
+    public AssetScopeDialog(Window owner, Editor editor) {
+        super(owner, "Asset folders", ModalityType.APPLICATION_MODAL);
         this.editor = editor;
         ProjectAssets assets = editor.projectAssets().unwrap();
         scene = editor.currentSceneFile().map(file -> file.toAbsolutePath().normalize());

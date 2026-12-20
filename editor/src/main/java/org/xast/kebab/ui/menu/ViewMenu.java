@@ -5,7 +5,6 @@ import java.util.Arrays;
 
 import javax.swing.ButtonGroup;
 import javax.swing.JFrame;
-import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
 import org.xast.kebab.editor.Editor;
@@ -19,6 +18,7 @@ import org.xast.kebab.ui.menu.generic.RadioItem;
 import org.xast.kebab.ui.menu.generic.SeparatorItem;
 import org.xast.kebab.ui.menu.generic.SingleItem;
 import org.xast.kebab.ui.placement.PlacementTool;
+import org.xast.kebab.ui.placement.SnapDistanceDialog;
 import org.xast.kebab.ui.theme.Theme;
 import org.xast.kebab.ui.theme.ThemeSwitcher;
 import org.xast.kebab.utils.Maybe;
@@ -143,7 +143,7 @@ public class ViewMenu extends Menu {
         snapToGrid.setSelected(editor.isSnapping());
 
         SingleItem snapDistance = new SingleItem("Snap distance...", Maybe.none(),
-            SceneRequired.guard(frame, editor, () -> askSnapDistance(frame, editor)));
+            SceneRequired.guard(frame, editor, () -> SnapDistanceDialog.ask(frame, editor)));
 
         blockout.setItems(new MenuItem[] {
             placementRay,
@@ -155,33 +155,5 @@ public class ViewMenu extends Menu {
             snapDistance,
         });
         return blockout;
-    }
-
-    // The value lives on the scene's snap_distance object, so it is saved with the level.
-    private static void askSnapDistance(JFrame frame, Editor editor) {
-        Object input = JOptionPane.showInputDialog(
-            frame,
-            "Grid step in meters, stored on the level's Snap Distance object:",
-            "Snap distance",
-            JOptionPane.QUESTION_MESSAGE,
-            null,
-            null,
-            String.valueOf(editor.snapDistance())
-        );
-        if (input == null) {
-            return;
-        }
-
-        try {
-            editor.setSnapDistance(Float.parseFloat(input.toString().trim().replace(',', '.')));
-        } catch (IllegalArgumentException e) {
-            // NumberFormatException included: keep the old value and say why.
-            JOptionPane.showMessageDialog(
-                frame,
-                "'" + input + "' is not a positive number; the snap distance is unchanged.",
-                "Invalid snap distance",
-                JOptionPane.WARNING_MESSAGE
-            );
-        }
     }
 }
